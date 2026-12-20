@@ -8,7 +8,7 @@ claim or a measured HTTP speedup over the previous commit.
 
 The HTTP runner seeds 20,000 synthetic jobs across 100 companies by default,
 then starts a separate native Uvicorn process or calls the disposable Compose
-API. Dataset setup and login are excluded from timing. Six scenarios run
+API. Dataset setup and login are excluded from timing. Nine scenarios run
 separately, each at 1 and 8 concurrent clients, with two measured repeats:
 
 1. Repeated retrieval of one job.
@@ -16,7 +16,16 @@ separately, each at 1 and 8 concurrent clients, with two measured repeats:
 3. First-page exact company-ID filtering.
 4. First-page exact company-name filtering.
 5. A deep offset at the end of the original fixture.
-6. Authenticated job creation, including the atomic outbox write.
+6. The matching deep page through the ID cursor feed.
+7. A company-filtered deep offset.
+8. The matching company-filtered deep cursor page.
+9. Authenticated job creation, including the atomic outbox write.
+
+Fixture setup records the actual last 20 IDs and preceding ID, rather than
+assuming identity sequences start at one. Both deep-page APIs must return those
+exact IDs. All read scenarios run before writes. The feed validator also checks
+the terminal cursor. HTTP comparisons include the offset endpoint's total-count
+query; the temporary-table SQL experiment compares pagination without counts.
 
 Scenarios run in this order, so writes do not change the read fixture. Writes
 reuse one owned company and create distinct jobs from identical valid bodies.
@@ -93,7 +102,7 @@ docker compose --env-file .env.docker run --rm --no-deps benchmark
 ```
 
 Do not run this against a personal stack containing jobs/companies. The default
-Docker command measures 60 requests per round (1,440 measured calls total).
+Docker command measures 60 requests per round (2,160 measured calls total).
 Override the container command to change settings:
 
 ```powershell
@@ -165,10 +174,100 @@ separately planned concurrent-index migration rather than this small-demo rollou
 
 Deep offsets still scan/discard preceding rows. The company deep-offset plan
 still used bitmap scanning/sorting; the unfiltered case showed no reduction in
-buffer work. There is no claim of a speedup for those cases. A future cursor
-pagination contract is the next option to evaluate if that workload matters.
+buffer work. There is no claim of a speedup for those cases. That limitation
+motivated the ID-based cursor feed below. The measurements above describe the
+older offset queries and are not measurements of the new feed.
 
-## Native HTTP checkpoint and limits
+## Cursor-based job feed
+
+`GET /v1/jobs/feed` is a public, ascending-ID listing intended for sequential
+browsing. The unprefixed `/jobs/feed` compatibility alias also works. The
+existing `/v1/jobs` response, offset pagination, sorting and total-count header
+keep their existing contract.
+
+For the first page, send `limit` (default 20, minimum 1, maximum 100) and any
+job filters. The feed accepts the same `company`, `company_id`, `q`, `remote`,
+`job_type` and `min_salary` filters as the offset listing. Search wildcards are
+treated literally, and soft-deleted jobs are excluded.
+
+```http
+GET /v1/jobs/feed?remote=true&limit=2
+```
+
+The response is an object with `items` (normal job responses) and
+`next_after_id`. If that value is a number, pass it as `after_id` with the same
+filters for the next page:
+
+```http
+GET /v1/jobs/feed?remote=true&limit=2&after_id=42
+```
+
+The ID above is only an example; use the value returned by the previous page.
+`after_id` must be a positive PostgreSQL integer (at most 2,147,483,647).
+It is a position in the ordering, not a requirement that the boundary job
+still exists or remains visible. The cursor does not encode filters: omit
+`after_id` and start from the first page when changing them.
+
+The query seeks jobs with `id > after_id`, orders by ID and fetches at most
+`limit + 1` rows. The extra row indicates whether there is another page. A
+terminal or empty page returns `next_after_id: null`, including when exactly
+`limit` matching jobs remain. The extra row itself is not returned to the client.
+
+There is no `OFFSET`, total-count query or `X-Total-Count` header on this route.
+The primary key and existing company/ID index can support this access pattern;
+no migration is needed. Actual plans still depend on filters and data, and this
+local measurements below do not establish a production latency guarantee. Use
+`/v1/jobs` for arbitrary supported sorts, offset-based page access or exact totals.
+
+Pages read current committed rows; they do not share a snapshot. Deleting an
+earlier row does not shift the next ID boundary, and newer higher IDs can appear
+on later pages. Filter-changing edits or a transaction that commits an older ID
+after the cursor has passed it can change membership or make a row absent from
+that traversal. Refresh from the first page when a fresh view is needed.
+
+## Cursor comparison checkpoint (2026-12-20)
+
+The full 486-test suite and lint passed before measurement. On Windows with
+Python 3.13.5 and PostgreSQL 17.6, the native runner used 20,000 jobs across
+100 companies, one API worker, 100 measured requests per round, 10 warmup
+requests, 1 and 8 concurrent clients, and two repeats. The API IP budget was
+raised to 100,000 in the benchmark process environment. All **3,600 measured
+requests** and 360 warmup requests completed without validation/transport
+failures. All 440 warmup/measured creates produced an outbox event; fixture
+cleanup completed. Native mode does not measure notification delivery.
+
+The two repeats' p95 ranges in milliseconds were:
+
+| Matching deep page | 1 client p95 ms | 8 clients p95 ms |
+|---|---:|---:|
+| Unfiltered offset, including total count | 35.72–37.52 | 89.33–91.06 |
+| Unfiltered cursor | 12.47–13.22 | 136.68–140.11 |
+| Company-filtered offset, including total count | 14.22–14.74 | 96.11–216.01 |
+| Company-filtered cursor | 12.54–12.77 | 74.93–130.76 |
+
+The single-client cursor observations were lower, but unfiltered cursor p95
+was higher at eight clients. Sequential workloads, shared-host activity and
+short samples do not isolate the cause or establish a universal speedup. Both
+APIs were validated against the same fixture IDs, and all reads preceded writes.
+The HTTP comparison includes different response shapes and the offset API's
+count query. Raw local reports remain ignored in `performance-results/`.
+
+The separate SQL experiment used 50,000 temporary jobs, 100 companies and seven
+repetitions. With the composite company/ID index, results were:
+
+| Query | Median execution ms | Root buffer accesses |
+|---|---:|---:|
+| Unfiltered deep offset | 57.930 | 1501 |
+| Unfiltered deep cursor | 0.086 | 4 |
+| Company deep offset | 0.986 | 504 |
+| Company deep cursor | 0.104 | 23 |
+
+Cursor and offset queries returned identical final 20 IDs. These are warmed,
+simplified temporary-table EXPLAIN measurements without count queries or the
+API's soft-delete predicate; they are not HTTP latency measurements. Each
+phase also records the plan and returned IDs in `query-plan.json`.
+
+## Earlier native HTTP checkpoint and limits
 
 On Windows 11, Python 3.13.5, PostgreSQL 17.6, schema 0009, 20,000 fixture jobs
 and 100 companies, the recorded native run completed **2,400 measured calls

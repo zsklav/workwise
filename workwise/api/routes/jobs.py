@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, lazyload
 from workwise.api.dependencies import DbSession
 from workwise.api.concurrency import commit_versioned, require_version
 from workwise.api.idempotency import IdempotencyKey, reserve, response as keyed_response
-from workwise.api.schemas import JobCreate, JobRead, JobReplace, JobType, JobUpdate
+from workwise.api.schemas import JobCreate, JobFeedRead, JobRead, JobReplace, JobType, JobUpdate
 from workwise.core.security import CurrentUser, require_company_access
 from workwise.core.tracing import capture_context
 from workwise.db.models import Company, Job, JobApplication, OutboxEvent
@@ -69,6 +69,27 @@ def find_job(db: Session, job_id: int) -> Job:
     return job
 
 
+def listed_jobs(*, company=None, company_id=None, q=None, remote=None, job_type=None, min_salary=None):
+    """Apply the same live-job filters to offset listings and the cursor feed."""
+    statement = select(Job).where(Job.deleted_at.is_(None))
+    if company is not None:
+        statement = statement.where(Job.employer.has(Company.name == company))
+    if company_id is not None:
+        statement = statement.where(Job.company_id == company_id)
+    if remote is not None:
+        statement = statement.where(Job.remote.is_(remote))
+    if job_type is not None:
+        statement = statement.where(Job.job_type == job_type)
+    if min_salary is not None:
+        statement = statement.where(Job.salary_max >= min_salary)
+    if q is not None:
+        pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        statement = statement.where(or_(Job.title.ilike(pattern, escape="\\"),
+                                        Job.description.ilike(pattern, escape="\\"),
+                                        Job.location.ilike(pattern, escape="\\")))
+    return statement
+
+
 @router.get("/jobs", response_model=list[JobRead])
 def get_jobs(
     db: DbSession,
@@ -87,28 +108,42 @@ def get_jobs(
     job_type: JobType | None = None,
     min_salary: Annotated[int | None, Query(ge=0, description="Jobs whose maximum pay is at least this")] = None,
 ) -> list[Job]:
-    statement = select(Job).where(Job.deleted_at.is_(None))
-    if company is not None:
-        statement = statement.where(Job.employer.has(Company.name == company))
-    if company_id is not None:
-        statement = statement.where(Job.company_id == company_id)
-    if remote is not None:
-        statement = statement.where(Job.remote.is_(remote))
-    if job_type is not None:
-        statement = statement.where(Job.job_type == job_type)
-    if min_salary is not None:
-        statement = statement.where(Job.salary_max >= min_salary)
-    if q is not None:
-        pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        statement = statement.where(or_(Job.title.ilike(pattern, escape="\\"),
-                                        Job.description.ilike(pattern, escape="\\"),
-                                        Job.location.ilike(pattern, escape="\\")))
+    statement = listed_jobs(company=company, company_id=company_id, q=q, remote=remote,
+                            job_type=job_type, min_salary=min_salary)
     response.headers["X-Total-Count"] = str(db.scalar(select(func.count()).select_from(statement.subquery())))
     column = getattr(Job, sort.lstrip("-"))
     order = [(column.desc() if sort.startswith("-") else column.asc()).nulls_last()]
     if column is not Job.id:
         order.append(Job.id)  # keeps pages deterministic
     return list(db.scalars(statement.order_by(*order).offset(offset).limit(limit)).all())
+
+
+@router.get("/jobs/feed", response_model=JobFeedRead)
+def get_job_feed(
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    after_id: Annotated[
+        int | None, Query(gt=0, le=2_147_483_647, description="Return matching jobs after this ID")
+    ] = None,
+    company: Annotated[str | None, Query(min_length=1, description="Exact company name, case-sensitive")] = None,
+    company_id: Annotated[int | None, Query(gt=0)] = None,
+    q: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+    remote: bool | None = None,
+    job_type: JobType | None = None,
+    min_salary: Annotated[int | None, Query(ge=0, description="Jobs whose maximum pay is at least this")] = None,
+) -> JobFeedRead:
+    """Browse live jobs by ascending ID without an OFFSET or a total-count query.
+
+    Keep filters unchanged and pass next_after_id as after_id to continue. Pages
+    reflect current committed rows; they do not form a cross-request snapshot.
+    """
+    statement = listed_jobs(company=company, company_id=company_id, q=q, remote=remote,
+                            job_type=job_type, min_salary=min_salary)
+    if after_id is not None:
+        statement = statement.where(Job.id > after_id)
+    rows = list(db.scalars(statement.order_by(Job.id).limit(limit + 1)).all())
+    items = rows[:limit]
+    return JobFeedRead(items=items, next_after_id=items[-1].id if len(rows) > limit else None)
 
 
 @router.get("/jobs/deleted", response_model=list[JobRead])

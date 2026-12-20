@@ -42,6 +42,14 @@ class JobRead(BaseModel):
     job_type: JobType | None = None
 
 
+class JobFeedRead(BaseModel):
+    items: list[JobRead]
+    next_after_id: int | None = Field(
+        default=None,
+        description="Pass this last returned job ID as after_id for the next page; null means the end.",
+    )
+
+
 class JobReplace(JobCreate):
     version: int = Field(gt=0, strict=True, description="Version returned by the last job read.")
 

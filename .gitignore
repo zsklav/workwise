@@ -17,3 +17,7 @@ backup-reports/
 
 # Local resume uploads
 data/
+
+# Unrelated local challenge checkouts and interview notes
+/workindia-challenge/
+/docs/eyes-japan-interview-study-plan.html

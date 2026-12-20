@@ -24,7 +24,7 @@ without use. The full stack runs locally with Docker Compose.
 | Data | Alembic migrations, separate runtime and migration database users, backup and restore drills |
 | Events | Transactional outbox, RabbitMQ publisher and worker, retries, dead-letter queue, replay, in-app inbox |
 | Operations | JSON logs, Prometheus metrics, Grafana dashboards, OpenTelemetry traces, retention tools, per-IP rate limit |
-| Quality | 450+ PostgreSQL integration tests, ruff, dependency audit and coverage in CI, Docker smoke and failure demos |
+| Quality | 486 automated tests including PostgreSQL integration, ruff, dependency audit and coverage in CI, Docker smoke and failure demos |
 
 ## Quick start
 
@@ -45,6 +45,7 @@ under [API](#api).
 ### API and data
 - Job and company CRUD with validated pagination, exact company filter, and search (`q` on title, description and location).
 - Job salary range, remote flag and job type, with filters and `sort`; total count in `X-Total-Count`.
+- An ID-ordered job feed with cursor pagination, without deep offsets or per-page total counts.
 - `/v1` API prefix. The old unprefixed paths stay as hidden aliases.
 - Soft delete for jobs: hidden but kept with their applications. Admins can list and restore them, and a retention command purges old ones.
 - Private job applications with owner and admin review, valid status transitions and version conflicts.
@@ -310,6 +311,7 @@ permission on both its current company and destination company.
 | GET | `/ready` | Database reachable and at the expected schema revision | 200 |
 | GET | `/metrics` | Prometheus HTTP metrics; admin bearer token required | 200 |
 | GET | `/v1/jobs` | Search and filter jobs: `q`, `company`, `company_id`, `remote`, `job_type`, `min_salary`, `sort`, `limit`, `offset`; total in `X-Total-Count` | 200 |
+| GET | `/v1/jobs/feed` | Browse matching jobs by ascending ID using `after_id` and `limit`; returns `items` and `next_after_id` | 200 |
 | GET | `/v1/jobs/{job_id}` | Retrieve a job | 200 |
 | POST | `/v1/jobs` | Create a job | 201 |
 | PUT | `/v1/jobs/{job_id}` | Replace editable job fields | 200 |
@@ -501,8 +503,15 @@ Separate persistence cases use real commits, check independent connections,
 and remove only their uniquely marked test rows. Tests are designed for sequential
 execution, not parallel workers.
 
-Last verified local checkpoint: **409 tests passed** on 2026-10-23. This includes
-synchronized concurrent writers using independent PostgreSQL sessions. The learner also
+Latest local checkpoint: **486 tests passed** on 2026-12-20 against the dedicated
+`workwise_test` database. The expanded cursor/offset benchmark completed 3,600
+measured HTTP requests without failures; [results and limits](docs/performance.md#cursor-comparison-checkpoint-2026-12-20)
+include concurrent cases where cursor tail latency was higher.
+
+Earlier checkpoint: **483 tests passed** on 2026-12-14 against an
+isolated PostgreSQL 17.6 cluster. This includes cursor-feed contracts and
+synchronized concurrent writers using independent PostgreSQL sessions. The temporary
+cluster was stopped and removed after verification. An earlier manual check also
 verified that a created job remains available after restarting Uvicorn.
 
 GitHub [CI runs](https://github.com/zsklav/workwise/actions/workflows/ci.yml) on
@@ -538,7 +547,7 @@ Built as a learning project and a portfolio piece. What is not done:
 - **Email.** The SMTP sender is untested against a real server, and addresses are not verified.
 - **Resumes.** PDF files are checked by format and size only, not scanned for malware.
 - **Not built:** MFA, a front end, off-host backup storage, and caching.
-- Offset pagination is used. Large offsets scan the rows before them, as the query-plan experiment shows.
+- Offset-based listings still scan earlier rows at large offsets. The job feed offers ID-based cursor pagination; other sorts and exact totals remain on `/v1/jobs`. See [the cursor contract](docs/performance.md#cursor-based-job-feed).
 
 Further reading: [performance baseline](docs/performance.md), [security hardening](docs/security-hardening.md),
 [backup and restore](docs/backup-restore.md), [multiple instances](docs/multiple-instances.md) and the

@@ -45,6 +45,9 @@ def profile(connection, *, rows=50000, companies=100, repeats=7):
         "company_first_page": (select + "WHERE j.company_id=:company ORDER BY j.id LIMIT 20", {"company":companies}),
         "company_deep_offset": (select + "WHERE j.company_id=:company ORDER BY j.id LIMIT 20 OFFSET :offset", {"company":companies,"offset":max(0,rows//companies-20)}),
         "unfiltered_deep_offset": (select + "ORDER BY j.id LIMIT 20 OFFSET :offset", {"offset":rows-20}),
+        "unfiltered_deep_cursor": (select + "WHERE j.id > :after ORDER BY j.id LIMIT 21", {"after":rows-20}),
+        "company_deep_cursor": (select + "WHERE j.company_id=:company AND j.id > :after ORDER BY j.id LIMIT 21",
+                                {"company":companies,"after":max(0,(rows//companies-20)*companies)}),
     }
     report = {"created_at":datetime.now(timezone.utc).isoformat(), "postgresql":connection.scalar(text("SELECT version()")),
               "python":platform.python_version(), "fixture":{"jobs":rows,"companies":companies,"description_bytes":120},
@@ -56,9 +59,12 @@ def profile(connection, *, rows=50000, companies=100, repeats=7):
             connection.execute(text("ANALYZE ww_perf_jobs"))
         measured = {}
         for name,(query,params) in cases.items():
-            connection.execute(text(query),params).all()  # Warm up outside measurement.
+            result = connection.execute(text(query),params).all()  # Warm up outside measurement.
             samples = [connection.scalar(text("EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON) "+query),params)[0] for _ in range(repeats)]
-            measured[name] = {"summary":summarize(samples), "last_plan":samples[-1]}
+            measured[name] = {"summary":summarize(samples), "last_plan":samples[-1], "returned_ids":[row[0] for row in result]}
+        for prefix in ("company", "unfiltered"):
+            if measured[prefix+"_deep_cursor"]["returned_ids"] != measured[prefix+"_deep_offset"]["returned_ids"]:
+                raise RuntimeError("Cursor and offset queries returned different fixture rows")
         index = "ww_perf_jobs_company" if phase == "single_column" else "ww_perf_jobs_company_order"
         report["phases"][phase] = {"index_bytes":connection.scalar(text("SELECT pg_relation_size(CAST(:name AS regclass))"),{"name":index}),"queries":measured}
     return report

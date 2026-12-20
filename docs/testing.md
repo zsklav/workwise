@@ -8,9 +8,20 @@ From the project root with the virtual environment active:
 python -m pytest -v
 ```
 
-The current suite has 409 cases covering idempotent creation, applications, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
+The current suite has 486 cases covering cursor pagination, idempotent creation, applications, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
 PostgreSQL, database constraints, migrations, transaction isolation, and independent-connection
 job/company persistence. All job and company endpoints use PostgreSQL.
+
+The 2026-12-14 native checkpoint passed all **483 tests** against an isolated
+PostgreSQL 17.6 cluster, which was stopped and removed after the run.
+`tests/api/test_job_feed.py` covers complete cursor traversal, filters, empty and
+exact-boundary pages, soft deletion and new rows between requests, parameter
+bounds, compatibility aliases, and the absence of job count/offset queries.
+See [the feed contract](performance.md#cursor-based-job-feed).
+
+The subsequent pagination-benchmark update passed all **486 tests** against
+`workwise_test`. It adds checks for exact cursor-page membership, the expanded
+HTTP request budget, and identical offset/cursor results in the SQL experiment.
 
 `tests/api/test_concurrency.py` checks stale PUT/PATCH/DELETE, strict version
 validation, retries, identical-value writes and version-only PATCH. Four real

@@ -16,7 +16,7 @@ from sqlalchemy import create_engine,text
 from sqlalchemy.engine import URL
 
 from scripts.performance.fixture import cleanup,seed
-from scripts.performance.http_load import run_suite
+from scripts.performance.http_load import WORKLOAD_COUNT, run_suite
 from workwise.core.paths import ROOT_DIR
 
 
@@ -76,7 +76,7 @@ def main():
         or not 1 <= args.requests <= 10000 or not 1 <= args.repeats <= 5 or not 0 <= args.warmup <= 100
         or not 1 <= len(args.clients) <= 4 or len(set(args.clients)) != len(args.clients)
         or any(not 1 <= c <= 32 for c in args.clients)
-        or (args.requests+args.warmup)*len(args.clients)*args.repeats*6 > 50000):
+        or (args.requests+args.warmup)*len(args.clients)*args.repeats*WORKLOAD_COUNT > 50000):
         parser.error("Fixture or load settings exceed documented bounds")
     if args.mode == "native":
         from workwise.db.session import database_url

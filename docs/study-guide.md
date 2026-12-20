@@ -32,6 +32,28 @@ then `workwise/db/session.py`. Start with `GET /jobs`, then `POST /jobs`.
 Practice: a schema validates data; a session tracks a transaction; a table stores
 data. A session is request-scoped, while the engine/pool can be shared.
 
+### Trace the cursor feed
+
+Read `get_job_feed` and `listed_jobs` in `workwise/api/routes/jobs.py`,
+`JobFeedRead` in `workwise/api/schemas.py`, and `tests/api/test_job_feed.py`.
+Call `GET /v1/jobs/feed?limit=2`, then pass its `next_after_id` as `after_id`
+with the same filters. The query applies `Job.id > after_id`, orders by ID,
+and fetches `limit + 1` rows. The extra row detects a following page; only
+`limit` items are returned. There is no offset or total-count query.
+
+Deleting the boundary row still permits continuation because the cursor is an
+ID value. Higher IDs can appear on later pages. Requests do not share a snapshot:
+late commits with lower IDs or filter-changing edits can cause omissions. Start
+again when changing filters or needing a fresh view. `/v1/jobs` retains its
+offset, sorting and total-count contract; the feed is a separate endpoint.
+
+Use `scripts/performance/http_load.py` to compare matching deep pages and
+`scripts/performance/query_plan.py` to inspect seek versus offset plans.
+Explain the measured environment and failures alongside latency; the API
+comparison also includes the old listing's count query. The SQL experiment
+isolates pagination on simplified temporary tables. Neither establishes a
+production capacity guarantee.
+
 ## 2. Explain the data model
 
 Read `workwise/db/models.py` and migration `0004`, then `0011`.

@@ -7,6 +7,8 @@ from time import perf_counter
 
 import httpx
 
+WORKLOAD_COUNT = 9
+
 
 def percentile(values, fraction):
     if not values or not 0 < fraction <= 1:
@@ -38,17 +40,23 @@ class Workload:
     payload: dict | None = None
     company_id: int | None = None
     company_name: str | None = None
+    expected_ids: list[int] | None = None
+    feed: bool = False
 
     def valid(self, response):
         if response.status_code != (201 if self.method == "POST" else 200):
             return False
         value = response.json()
+        if self.feed:
+            if not isinstance(value, dict) or value.get("next_after_id") is not None:
+                return False
+            value = value.get("items")
         if self.name == "job_detail" or self.method == "POST":
             return isinstance(value,dict) and type(value.get("id")) is int and value.get("version",0) > 0 and (self.company_id is None or value.get("company_id") == self.company_id)
         if not isinstance(value,list) or not 0 < len(value) <= 20:
             return False
         ids = [row["id"] for row in value]
-        return ids == sorted(set(ids)) and all(
+        return (self.expected_ids is None or ids == self.expected_ids) and ids == sorted(set(ids)) and all(
             (self.company_id is None or row["company_id"] == self.company_id)
             and (self.company_name is None or row["company"] == self.company_name) for row in value)
 
@@ -89,7 +97,10 @@ def workloads(fixture):
         Workload("list_first_page","/jobs",params={"limit":20}),
         Workload("company_id_first_page","/jobs",params={"company_id":company_id,"limit":20},company_id=company_id),
         Workload("company_name_first_page","/jobs",params={"company":fixture["company_name"],"limit":20},company_name=fixture["company_name"]),
-        Workload("deep_offset","/jobs",params={"offset":fixture["jobs"]-20,"limit":20}),
+        Workload("deep_offset","/jobs",params={"offset":fixture["jobs"]-20,"limit":20},expected_ids=fixture["deep_ids"]),
+        Workload("deep_cursor","/v1/jobs/feed",params={"after_id":fixture["after_id"],"limit":20},expected_ids=fixture["deep_ids"],feed=True),
+        Workload("company_deep_offset","/jobs",params={"company_id":company_id,"offset":fixture["jobs"]//fixture["companies"]-20,"limit":20},company_id=company_id,expected_ids=fixture["company_deep_ids"]),
+        Workload("company_deep_cursor","/v1/jobs/feed",params={**({"after_id":fixture["company_after_id"]} if fixture["company_after_id"] is not None else {}),"company_id":company_id,"limit":20},company_id=company_id,expected_ids=fixture["company_deep_ids"],feed=True),
         Workload("create_job","/jobs",method="POST",payload={"title":"Measured create","company_id":company_id,"location":"Remote"},company_id=company_id),
     ]
 
@@ -99,7 +110,7 @@ async def run_suite(base_url, fixture, token, *, requests=100, clients=(1,8), re
         raise ValueError("Use 1..5 repeats, 0..100 warmup calls and 1..4 distinct concurrency levels")
     if not 1 <= requests <= 10000 or any(not 1 <= count <= 32 for count in clients):
         raise ValueError("Invalid request count or concurrency")
-    if (requests + warmup) * len(clients) * repeats * 6 > 50000:
+    if (requests + warmup) * len(clients) * repeats * WORKLOAD_COUNT > 50000:
         raise ValueError("Total request budget including warmup must not exceed 50000")
     rounds = []
     for workload in workloads(fixture):

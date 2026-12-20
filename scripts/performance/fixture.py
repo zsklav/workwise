@@ -23,10 +23,16 @@ def seed(connection, *, rows=20000, companies=100):
     connection.execute(text("ANALYZE jobs"))
     connection.execute(text("ANALYZE companies"))
     selected = ids[-1]
+    tail = connection.scalars(text("SELECT id FROM jobs ORDER BY id DESC LIMIT 21")).all()
+    company_tail = connection.scalars(text("SELECT id FROM jobs WHERE company_id=:id ORDER BY id DESC LIMIT 21"),
+                                      {"id": selected}).all()
     return {"username":username,"password":password,"user_id":user_id,"company_id":selected,
             "company_name":connection.scalar(text("SELECT name FROM companies WHERE id=:id"),{"id":selected}),
             "job_id":connection.scalar(text("SELECT id FROM jobs WHERE company_id=:id ORDER BY id LIMIT 1"),{"id":selected}),
-            "jobs":rows,"companies":companies}
+            "jobs":rows,"companies":companies,
+            "deep_ids":list(reversed(tail[:20])), "after_id":tail[20] if len(tail)>20 else None,
+            "company_deep_ids":list(reversed(company_tail[:20])),
+            "company_after_id":company_tail[20] if len(company_tail)>20 else None}
 
 
 def cleanup(connection, fixture):

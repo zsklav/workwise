@@ -73,3 +73,28 @@ def test_plan_summary_uses_inclusive_root_buffers_and_accounts_for_loops():
     assert result["buffer_accesses"] == 10  # Child buffers already contribute to the root.
     assert result["rows_removed_by_filter"] == 6
     assert result["median_execution_ms"] == 3
+
+
+def test_cursor_measurement_checks_page_membership_and_terminal_cursor():
+    workload = Workload("deep_cursor", "/v1/jobs/feed", expected_ids=[41, 42], feed=True)
+    assert workload.valid(httpx.Response(200, json={"items":[{"id":41},{"id":42}], "next_after_id":None}))
+    for body in ({"items":[{"id":40},{"id":42}],"next_after_id":None},
+                 {"items":[{"id":41},{"id":42}],"next_after_id":42},
+                 {"items":[],"next_after_id":None}, [{"id":41},{"id":42}]):
+        assert not workload.valid(httpx.Response(200, json=body))
+
+
+def test_expanded_workload_budget_rejects_load_that_six_scenarios_allowed():
+    with pytest.raises(ValueError, match="Total request budget"):
+        asyncio.run(run_suite("http://unused", None, None, requests=1000, clients=(1,8), repeats=3, warmup=0))
+
+
+def test_sql_cursor_and_offset_compare_the_same_rows(test_engine):
+    from scripts.performance.query_plan import profile
+    with test_engine.begin() as connection:
+        report = profile(connection, rows=1050, companies=10, repeats=1)
+    for phase in report["phases"].values():
+        queries = phase["queries"]
+        for prefix in ("company", "unfiltered"):
+            assert queries[prefix+"_deep_cursor"]["returned_ids"] == queries[prefix+"_deep_offset"]["returned_ids"]
+            assert len(queries[prefix+"_deep_cursor"]["returned_ids"]) == 20
