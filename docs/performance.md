@@ -215,7 +215,7 @@ terminal or empty page returns `next_after_id: null`, including when exactly
 
 There is no `OFFSET`, total-count query or `X-Total-Count` header on this route.
 The primary key and existing company/ID index can support this access pattern;
-no migration is needed. Actual plans still depend on filters and data, and this
+no migration is needed. Actual plans still depend on filters and data. The
 local measurements below do not establish a production latency guarantee. Use
 `/v1/jobs` for arbitrary supported sorts, offset-based page access or exact totals.
 
