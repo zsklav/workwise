@@ -105,13 +105,17 @@ def workloads(fixture):
     ]
 
 
-async def run_suite(base_url, fixture, token, *, requests=100, clients=(1,8), repeats=2, warmup=10, transport=None):
+def validate_settings(*, requests, clients, repeats, warmup):
     if not 1 <= repeats <= 5 or not 0 <= warmup <= 100 or not clients or len(clients)>4 or len(set(clients)) != len(clients):
         raise ValueError("Use 1..5 repeats, 0..100 warmup calls and 1..4 distinct concurrency levels")
     if not 1 <= requests <= 10000 or any(not 1 <= count <= 32 for count in clients):
         raise ValueError("Invalid request count or concurrency")
     if (requests + warmup) * len(clients) * repeats * WORKLOAD_COUNT > 50000:
         raise ValueError("Total request budget including warmup must not exceed 50000")
+
+
+async def run_suite(base_url, fixture, token, *, requests=100, clients=(1,8), repeats=2, warmup=10, transport=None):
+    validate_settings(requests=requests, clients=clients, repeats=repeats, warmup=warmup)
     rounds = []
     for workload in workloads(fixture):
         for concurrency in clients:

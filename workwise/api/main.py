@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from workwise.api.routes import (applications, auth, companies, jobs, notifications, operations,
                                  password_reset, resumes)
 from workwise.api.dependencies import DbSession
+from workwise.api.frontend import mount_frontend
 from workwise.core.auth_limits import throttle
 from workwise.core.observability import ObservabilityMiddleware
 from workwise.core.security_headers import SecurityHeadersMiddleware
@@ -41,6 +42,8 @@ for router in (companies.router, auth.router, password_reset.router, resumes.rou
                jobs.router, applications.router):
     app.include_router(router, prefix="/v1")
     app.include_router(router, include_in_schema=False)
+
+mount_frontend(app)
 
 
 @app.exception_handler(RequestValidationError)

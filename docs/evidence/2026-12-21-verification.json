@@ -1,0 +1,1046 @@
+{
+  "recorded_at": "2026-12-21T14:54:58.753493+00:00",
+  "base_revision": "3a40931964b681399a4fed681c3a4757b051a4f0",
+  "working_tree_changes": true,
+  "source_sha256": {
+    "scripts/performance/http_load.py": "15e009616f193fa9b610d03f932cec5761ee824fc4301e9080d6db1a69c0e8a3",
+    "scripts/performance/k6_load.py": "5f1a9495b2352d4890f35409b86d0ac07c89b18a8f005a1d3a8db3d6a7f3b3de",
+    "scripts/performance/k6.js": "151452ab905ab73babe15ece752ee57bd1b800ace9dcf0a783310e998da84486",
+    "scripts/performance/run.py": "3393477d94ed11a20c19fd839115db6d89d29e2d410787fdf2ddaf191301f48e",
+    "scripts/performance/query_plan.py": "1a8e53c3b94ee028d02920d4fa192ca174318c4d739be8a323efd42676ecf900",
+    "scripts/performance/fixture.py": "173815eadb219512075e80e168358084e51f1f344189ed34cbaa878934f9a165",
+    "scripts/smoke/distributed.py": "660cb5c549e4f1d13a9d92e661d22afb6e754babfd6f5fabe96e97e103225511"
+  },
+  "environment": {
+    "client": {
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "cpu_count": 16
+    },
+    "postgresql": "PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit",
+    "load_generator": {
+      "name": "k6",
+      "version": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)"
+    },
+    "api_workers": 1
+  },
+  "tests": {
+    "tests": 495,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sql": {
+    "fixture": {
+      "jobs": 50000,
+      "companies": 100,
+      "description_bytes": 120
+    },
+    "repeats": 7,
+    "measurement": "EXPLAIN ANALYZE, BUFFERS, TIMING OFF; warmed cache; temporary tables",
+    "phases": {
+      "single_column": {
+        "index_bytes": 540672,
+        "queries": {
+          "company_first_page": {
+            "median_execution_ms": 0.744,
+            "rows_returned": 20,
+            "buffer_accesses": 55,
+            "rows_removed_by_filter": 2079,
+            "node_types": [
+              "Index Scan",
+              "Limit",
+              "Materialize",
+              "Nested Loop",
+              "Seq Scan"
+            ],
+            "indexes": [
+              "ww_perf_jobs_pkey"
+            ]
+          },
+          "company_deep_offset": {
+            "median_execution_ms": 1.581,
+            "rows_returned": 20,
+            "buffer_accesses": 503,
+            "rows_removed_by_filter": 99,
+            "node_types": [
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan",
+              "Limit",
+              "Materialize",
+              "Nested Loop",
+              "Seq Scan",
+              "Sort"
+            ],
+            "indexes": [
+              "ww_perf_jobs_company"
+            ]
+          },
+          "unfiltered_deep_offset": {
+            "median_execution_ms": 83.711,
+            "rows_returned": 20,
+            "buffer_accesses": 1501,
+            "rows_removed_by_filter": 0,
+            "node_types": [
+              "Index Scan",
+              "Limit",
+              "Memoize",
+              "Nested Loop"
+            ],
+            "indexes": [
+              "ww_perf_companies_pkey",
+              "ww_perf_jobs_pkey"
+            ]
+          },
+          "unfiltered_deep_cursor": {
+            "median_execution_ms": 0.106,
+            "rows_returned": 20,
+            "buffer_accesses": 4,
+            "rows_removed_by_filter": 0,
+            "node_types": [
+              "Hash",
+              "Hash Join",
+              "Index Scan",
+              "Limit",
+              "Seq Scan",
+              "Sort"
+            ],
+            "indexes": [
+              "ww_perf_jobs_pkey"
+            ]
+          },
+          "company_deep_cursor": {
+            "median_execution_ms": 0.831,
+            "rows_returned": 20,
+            "buffer_accesses": 55,
+            "rows_removed_by_filter": 2079,
+            "node_types": [
+              "Index Scan",
+              "Limit",
+              "Materialize",
+              "Nested Loop",
+              "Seq Scan"
+            ],
+            "indexes": [
+              "ww_perf_jobs_pkey"
+            ]
+          }
+        }
+      },
+      "composite": {
+        "index_bytes": 1138688,
+        "queries": {
+          "company_first_page": {
+            "median_execution_ms": 0.143,
+            "rows_returned": 20,
+            "buffer_accesses": 23,
+            "rows_removed_by_filter": 99,
+            "node_types": [
+              "Index Scan",
+              "Limit",
+              "Materialize",
+              "Nested Loop",
+              "Seq Scan"
+            ],
+            "indexes": [
+              "ww_perf_jobs_company_order"
+            ]
+          },
+          "company_deep_offset": {
+            "median_execution_ms": 1.856,
+            "rows_returned": 20,
+            "buffer_accesses": 504,
+            "rows_removed_by_filter": 99,
+            "node_types": [
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan",
+              "Limit",
+              "Materialize",
+              "Nested Loop",
+              "Seq Scan",
+              "Sort"
+            ],
+            "indexes": [
+              "ww_perf_jobs_company_order"
+            ]
+          },
+          "unfiltered_deep_offset": {
+            "median_execution_ms": 84.223,
+            "rows_returned": 20,
+            "buffer_accesses": 1501,
+            "rows_removed_by_filter": 0,
+            "node_types": [
+              "Index Scan",
+              "Limit",
+              "Memoize",
+              "Nested Loop"
+            ],
+            "indexes": [
+              "ww_perf_companies_pkey",
+              "ww_perf_jobs_pkey"
+            ]
+          },
+          "unfiltered_deep_cursor": {
+            "median_execution_ms": 0.17,
+            "rows_returned": 20,
+            "buffer_accesses": 4,
+            "rows_removed_by_filter": 0,
+            "node_types": [
+              "Hash",
+              "Hash Join",
+              "Index Scan",
+              "Limit",
+              "Seq Scan",
+              "Sort"
+            ],
+            "indexes": [
+              "ww_perf_jobs_pkey"
+            ]
+          },
+          "company_deep_cursor": {
+            "median_execution_ms": 0.187,
+            "rows_returned": 20,
+            "buffer_accesses": 23,
+            "rows_removed_by_filter": 99,
+            "node_types": [
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan",
+              "Limit",
+              "Materialize",
+              "Nested Loop",
+              "Seq Scan",
+              "Sort"
+            ],
+            "indexes": [
+              "ww_perf_jobs_company_order"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "k6": {
+    "fixture": {
+      "jobs": 20000,
+      "companies": 100,
+      "description_bytes": 120
+    },
+    "configuration": {
+      "requests_per_round": 100,
+      "clients": [
+        1,
+        8
+      ],
+      "repeats": 2,
+      "warmup_per_round": 10,
+      "api_workers": 1,
+      "tracing": "disabled in native; Compose setting in Docker",
+      "request_timeout_seconds": 10
+    },
+    "measurement": {
+      "latency": "wall time around request; JSON validation afterward",
+      "percentiles": "k6 Trend interpolation, integer-millisecond samples",
+      "warmup": "separate k6 processes; fresh client connections per measured round"
+    },
+    "requests": 3600,
+    "failures": 0,
+    "created_outbox_events": 440,
+    "expected_create_calls_including_warmup": 440,
+    "notification_delivery": {
+      "mode": "not_measured_native",
+      "passed": null
+    },
+    "rounds": [
+      {
+        "scenario": "job_detail",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.2970002,
+        "requests_per_second": 77.10099042390279,
+        "successful_requests_per_second": 77.10099042390279,
+        "latency_ms": {
+          "p50": 11,
+          "p95": 13,
+          "p99": 22.92000000000047,
+          "max": 114
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "job_detail",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.2330883,
+        "requests_per_second": 81.09719312071975,
+        "successful_requests_per_second": 81.09719312071975,
+        "latency_ms": {
+          "p50": 11.5,
+          "p95": 15,
+          "p99": 16,
+          "max": 16
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "job_detail",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.0445592,
+        "requests_per_second": 95.73416231459166,
+        "successful_requests_per_second": 95.73416231459166,
+        "latency_ms": {
+          "p50": 71.5,
+          "p95": 175.99999999999994,
+          "p99": 230.05,
+          "max": 235
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "job_detail",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.1824413,
+        "requests_per_second": 84.5707943387972,
+        "successful_requests_per_second": 84.5707943387972,
+        "latency_ms": {
+          "p50": 78,
+          "p95": 213.49999999999997,
+          "p99": 261.1600000000001,
+          "max": 277
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "list_first_page",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 2.6638709,
+        "requests_per_second": 37.53935673083857,
+        "successful_requests_per_second": 37.53935673083857,
+        "latency_ms": {
+          "p50": 26,
+          "p95": 31,
+          "p99": 36.02000000000001,
+          "max": 38
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "list_first_page",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 2.3726089999999997,
+        "requests_per_second": 42.14769479505473,
+        "successful_requests_per_second": 42.14769479505473,
+        "latency_ms": {
+          "p50": 23,
+          "p95": 26,
+          "p99": 27.06000000000003,
+          "max": 33
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "list_first_page",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 2.2274475000000002,
+        "requests_per_second": 44.89443634473988,
+        "successful_requests_per_second": 44.89443634473988,
+        "latency_ms": {
+          "p50": 145,
+          "p95": 376.79999999999995,
+          "p99": 460.2400000000001,
+          "max": 484
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "list_first_page",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.7456425,
+        "requests_per_second": 57.28549803295921,
+        "successful_requests_per_second": 57.28549803295921,
+        "latency_ms": {
+          "p50": 112,
+          "p95": 234,
+          "p99": 423.6000000000003,
+          "max": 483
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_id_first_page",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.5883628,
+        "requests_per_second": 62.95790860878887,
+        "successful_requests_per_second": 62.95790860878887,
+        "latency_ms": {
+          "p50": 15,
+          "p95": 17,
+          "p99": 18.010000000000005,
+          "max": 19
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_id_first_page",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 2.2282774,
+        "requests_per_second": 44.87771585351088,
+        "successful_requests_per_second": 44.87771585351088,
+        "latency_ms": {
+          "p50": 20,
+          "p95": 29.049999999999997,
+          "p99": 38,
+          "max": 38
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_id_first_page",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 2.0894993,
+        "requests_per_second": 47.858355348575614,
+        "successful_requests_per_second": 47.858355348575614,
+        "latency_ms": {
+          "p50": 146,
+          "p95": 329.15,
+          "p99": 402.1,
+          "max": 412
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_id_first_page",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.4762286,
+        "requests_per_second": 67.74018603893732,
+        "successful_requests_per_second": 67.74018603893732,
+        "latency_ms": {
+          "p50": 102.5,
+          "p95": 233.1,
+          "p99": 275.1900000000001,
+          "max": 294
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_name_first_page",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 2.0058603,
+        "requests_per_second": 49.853920534745114,
+        "successful_requests_per_second": 49.853920534745114,
+        "latency_ms": {
+          "p50": 19,
+          "p95": 22,
+          "p99": 24.010000000000005,
+          "max": 25
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_name_first_page",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.8503927,
+        "requests_per_second": 54.04258242047756,
+        "successful_requests_per_second": 54.04258242047756,
+        "latency_ms": {
+          "p50": 18,
+          "p95": 20.049999999999997,
+          "p99": 21.010000000000005,
+          "max": 22
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_name_first_page",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.3099393,
+        "requests_per_second": 76.33941511641036,
+        "successful_requests_per_second": 76.33941511641036,
+        "latency_ms": {
+          "p50": 97.5,
+          "p95": 187.59999999999997,
+          "p99": 217.45000000000022,
+          "max": 262
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_name_first_page",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.1313747,
+        "requests_per_second": 88.38804686016047,
+        "successful_requests_per_second": 88.38804686016047,
+        "latency_ms": {
+          "p50": 76.5,
+          "p95": 199.2,
+          "p99": 240.2100000000001,
+          "max": 261
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_offset",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 3.2954472,
+        "requests_per_second": 30.344895223931974,
+        "successful_requests_per_second": 30.344895223931974,
+        "latency_ms": {
+          "p50": 32,
+          "p95": 34,
+          "p99": 35.010000000000005,
+          "max": 36
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_offset",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 3.2967889,
+        "requests_per_second": 30.33254570834062,
+        "successful_requests_per_second": 30.33254570834062,
+        "latency_ms": {
+          "p50": 32,
+          "p95": 34.05,
+          "p99": 36.010000000000005,
+          "max": 37
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_offset",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.0330843,
+        "requests_per_second": 96.79752175112911,
+        "successful_requests_per_second": 96.79752175112911,
+        "latency_ms": {
+          "p50": 72,
+          "p95": 163.29999999999998,
+          "p99": 188.06000000000003,
+          "max": 194
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_offset",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.0767092,
+        "requests_per_second": 92.87558794890951,
+        "successful_requests_per_second": 92.87558794890951,
+        "latency_ms": {
+          "p50": 76,
+          "p95": 134.64999999999992,
+          "p99": 212.06000000000003,
+          "max": 218
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_cursor",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.1038731,
+        "requests_per_second": 90.59012308570614,
+        "successful_requests_per_second": 90.59012308570614,
+        "latency_ms": {
+          "p50": 10,
+          "p95": 12,
+          "p99": 14,
+          "max": 14
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_cursor",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.1572782,
+        "requests_per_second": 86.40964635815313,
+        "successful_requests_per_second": 86.40964635815313,
+        "latency_ms": {
+          "p50": 11,
+          "p95": 13,
+          "p99": 15,
+          "max": 15
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_cursor",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.1757619,
+        "requests_per_second": 85.05123358734451,
+        "successful_requests_per_second": 85.05123358734451,
+        "latency_ms": {
+          "p50": 81.5,
+          "p95": 202.29999999999998,
+          "p99": 246.06000000000003,
+          "max": 252
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "deep_cursor",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 2.3154796,
+        "requests_per_second": 43.18759707492132,
+        "successful_requests_per_second": 43.18759707492132,
+        "latency_ms": {
+          "p50": 54,
+          "p95": 188.79999999999995,
+          "p99": 2004.3800000000008,
+          "max": 2141
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_offset",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.3581660999999998,
+        "requests_per_second": 73.62869681403475,
+        "successful_requests_per_second": 73.62869681403475,
+        "latency_ms": {
+          "p50": 12,
+          "p95": 17.14999999999999,
+          "p99": 21.010000000000005,
+          "max": 22
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_offset",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.4537099,
+        "requests_per_second": 68.78951570736362,
+        "successful_requests_per_second": 68.78951570736362,
+        "latency_ms": {
+          "p50": 14,
+          "p95": 17.049999999999997,
+          "p99": 18.02000000000001,
+          "max": 20
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_offset",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 0.9896236,
+        "requests_per_second": 101.04851986149077,
+        "successful_requests_per_second": 101.04851986149077,
+        "latency_ms": {
+          "p50": 71.5,
+          "p95": 152,
+          "p99": 191.2100000000001,
+          "max": 212
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_offset",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.0340877,
+        "requests_per_second": 96.70359680324987,
+        "successful_requests_per_second": 96.70359680324987,
+        "latency_ms": {
+          "p50": 77,
+          "p95": 99.5999999999998,
+          "p99": 199.1500000000001,
+          "max": 214
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_cursor",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.0490263,
+        "requests_per_second": 95.32649467415641,
+        "successful_requests_per_second": 95.32649467415641,
+        "latency_ms": {
+          "p50": 10,
+          "p95": 11,
+          "p99": 12.02000000000001,
+          "max": 14
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_cursor",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.1200576,
+        "requests_per_second": 89.28112268511906,
+        "successful_requests_per_second": 89.28112268511906,
+        "latency_ms": {
+          "p50": 10,
+          "p95": 12.049999999999997,
+          "p99": 13.010000000000005,
+          "max": 14
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_cursor",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.0303959999999999,
+        "requests_per_second": 97.05006618814515,
+        "successful_requests_per_second": 97.05006618814515,
+        "latency_ms": {
+          "p50": 71,
+          "p95": 160.05,
+          "p99": 213.14000000000007,
+          "max": 227
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "company_deep_cursor",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 0.9722538,
+        "requests_per_second": 102.85380216564852,
+        "successful_requests_per_second": 102.85380216564852,
+        "latency_ms": {
+          "p50": 68,
+          "p95": 168.29999999999998,
+          "p99": 189.14000000000007,
+          "max": 203
+        },
+        "statuses": {
+          "200": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "create_job",
+        "clients": 1,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.8622005,
+        "requests_per_second": 53.6999104016995,
+        "successful_requests_per_second": 53.6999104016995,
+        "latency_ms": {
+          "p50": 18,
+          "p95": 23.049999999999997,
+          "p99": 27.070000000000036,
+          "max": 34
+        },
+        "statuses": {
+          "201": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "create_job",
+        "clients": 1,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.5886921999999999,
+        "requests_per_second": 62.944854893855464,
+        "successful_requests_per_second": 62.944854893855464,
+        "latency_ms": {
+          "p50": 16,
+          "p95": 17,
+          "p99": 19.010000000000005,
+          "max": 20
+        },
+        "statuses": {
+          "201": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "create_job",
+        "clients": 8,
+        "repeat": 1,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.4760233,
+        "requests_per_second": 67.74960801770541,
+        "successful_requests_per_second": 67.74960801770541,
+        "latency_ms": {
+          "p50": 112.5,
+          "p95": 151.04999999999995,
+          "p99": 252.2000000000001,
+          "max": 272
+        },
+        "statuses": {
+          "201": 100
+        },
+        "errors": {}
+      },
+      {
+        "scenario": "create_job",
+        "clients": 8,
+        "repeat": 2,
+        "requests": 100,
+        "failures": 0,
+        "failure_rate": 0,
+        "elapsed_seconds": 1.4260298,
+        "requests_per_second": 70.12476176865309,
+        "successful_requests_per_second": 70.12476176865309,
+        "latency_ms": {
+          "p50": 108,
+          "p95": 142.59999999999985,
+          "p99": 285,
+          "max": 285
+        },
+        "statuses": {
+          "201": 100
+        },
+        "errors": {}
+      }
+    ]
+  },
+  "recovery": {
+    "started_at": "2026-12-21T14:51:35.374676+00:00",
+    "status": "passed",
+    "revision": "local-working-tree",
+    "checks": [
+      "event_queued_with_worker_offline",
+      "worker_restart_delivers_event",
+      "business_write_during_broker_outage",
+      "broker_restart_drains_outbox",
+      "duplicate_event_has_one_receipt",
+      "database_outage_reaches_dlq_after_retries",
+      "database_recovery_has_no_partial_receipt",
+      "operator_replay_delivers_recovered_event",
+      "invalid_message_quarantined",
+      "worker_credentials_and_database_permissions"
+    ],
+    "service_restart_requested": true,
+    "finished_at": "2026-12-21T14:53:08.456665+00:00"
+  },
+  "cleanup": {
+    "native_temporary_cluster_removed": true,
+    "disposable_compose_project": "workwise-evidence-demo",
+    "compose_containers_and_volumes_removed": true
+  },
+  "limits": [
+    "Single-host development observation, not a production capacity guarantee.",
+    "Docker build/recovery work overlapped part of the native verification on the same host.",
+    "k6 warmups use separate processes; measured client connections start fresh.",
+    "Sequential scenarios, short samples and k6 interpolated percentiles do not establish universal speedups.",
+    "SQL uses warmed temporary tables without API count queries or the soft-delete predicate.",
+    "Native load verifies outbox creation, not end-to-end notification delivery.",
+    "The separate Docker recovery run verifies named assertions, not broker-disk-loss tolerance.",
+    "This is a local working-tree snapshot; reproduce with the same source versions and configuration."
+  ]
+}

@@ -235,3 +235,10 @@ class ApplicationReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
     version: int = Field(gt=0, strict=True)
     status: Literal["shortlisted", "rejected", "hired"]
+
+
+class ApplicationSummaryRead(ApplicationRead):
+    job_title: str
+    company: str
+    applicant_username: str
+    job_deleted: bool

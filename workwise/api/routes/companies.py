@@ -64,6 +64,20 @@ def get_companies(
     return list(db.scalars(statement).all())
 
 
+@router.get("/mine", response_model=list[CompanyRead])
+def get_owned_companies(
+    db: DbSession,
+    user: CurrentUser,
+    response: Response,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[Company]:
+    """Private dashboard list; admin status does not change who owns a company."""
+    response.headers["Cache-Control"] = "no-store"
+    statement = select(Company).where(Company.owner_id == user.id).order_by(Company.id)
+    return list(db.scalars(statement.offset(offset).limit(limit)).all())
+
+
 @router.get("/{company_id}", response_model=CompanyRead)
 def get_company(company_id: int, db: DbSession) -> Company:
     return find_company(company_id, db)

@@ -24,7 +24,7 @@ def write_report(directory,report):
     directory.mkdir(parents=True,exist_ok=True)
     (directory/"http.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     lines=["# WorkWise HTTP measurement","",f"Recorded: {report['created_at']}","",
-           "Closed-loop bounded clients; warmed connections; no think time. These measurements are not a capacity guarantee.","",
+           f"Engine: {report.get('engine', 'httpx')}. Closed-loop bounded clients; no think time. These measurements are not a capacity guarantee.","",
            "| Scenario | Clients | Repeat | Requests/s | p50 ms | p95 ms | p99 ms | Failures |",
            "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for r in report["rounds"]:
@@ -61,6 +61,8 @@ def observe_delivery(base, token, expected, *, timeout=30):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode",choices=("native","docker"),default="native")
+    parser.add_argument("--engine", choices=("httpx", "k6"), default="httpx")
+    parser.add_argument("--k6-binary", default="k6", help="Installed k6 executable, used only with --engine k6")
     parser.add_argument("--allow-disposable-stack",action="store_true")
     parser.add_argument("--rows",type=int,default=20000)
     parser.add_argument("--companies",type=int,default=100)
@@ -68,8 +70,13 @@ def main():
     parser.add_argument("--clients",type=int,nargs="+",default=[1,8])
     parser.add_argument("--repeats",type=int,default=2)
     parser.add_argument("--warmup",type=int,default=10)
-    parser.add_argument("--output",type=Path,default=ROOT_DIR/"performance-results")
+    parser.add_argument("--output",type=Path,default=None)
     args=parser.parse_args()
+    args.output = args.output or ROOT_DIR / "performance-results" / ("k6" if args.engine == "k6" else "")
+    generator = {"name": "httpx", "version": httpx.__version__}
+    if args.engine == "k6":
+        from scripts.performance.k6_load import version
+        generator = {"name": "k6", "version": version(args.k6_binary)}
     if args.mode == "docker" and not args.allow_disposable_stack:
         parser.error("Docker measurement requires --allow-disposable-stack")
     if (not 1000 <= args.rows <= 100000 or not 2 <= args.companies <= min(1000,args.rows//20)
@@ -127,12 +134,21 @@ def main():
             response.raise_for_status()
             token=response.json()["access_token"]
         print(f"Measuring {args.mode} API: {args.rows} fixture jobs, {args.companies} companies; setup/login excluded.",flush=True)
-        rounds=asyncio.run(run_suite(base,fixture,token,requests=args.requests,clients=args.clients,repeats=args.repeats,warmup=args.warmup))
+        settings = {"requests": args.requests, "clients": args.clients, "repeats": args.repeats, "warmup": args.warmup}
+        if args.engine == "k6":
+            from scripts.performance.k6_load import run_suite as run_k6
+            rounds = run_k6(base, fixture, token, binary=args.k6_binary, **settings)
+        else:
+            rounds = asyncio.run(run_suite(base, fixture, token, **settings))
         with database.connect() as connection:
             created=connection.scalar(text("SELECT count(*) FROM outbox_events WHERE payload->>'recipient_id'=:recipient"),{"recipient":str(fixture["user_id"])})
         expected=(args.requests+args.warmup)*len(args.clients)*args.repeats
         delivery=observe_delivery(base,token,expected) if args.mode == "docker" else {"mode":"not_measured_native","passed":None}
         report={"created_at":datetime.now(timezone.utc).isoformat(),"mode":args.mode,
+                "engine":args.engine,"load_generator":generator,
+                "measurement":{"latency":"wall time around request; JSON validation afterward",
+                               "percentiles":"k6 Trend interpolation, integer-millisecond samples" if args.engine == "k6" else "nearest rank",
+                               "warmup":"separate k6 processes; fresh client connections per measured round" if args.engine == "k6" else "same HTTPX pool before each round"},
                 "revision":os.getenv("PERF_REVISION","local-working-tree"),"schema_revision":revision,
                 "client":{"python":platform.python_version(),"platform":platform.platform(),"cpu_count":os.cpu_count()},
                 "postgresql":postgres,"fixture":{"jobs":args.rows,"companies":args.companies,"description_bytes":120},

@@ -8,6 +8,8 @@ Run the commands below from the repository root with the virtual environment act
 
 | Directory | Responsibility |
 |---|---|
+| `web/` | React/TypeScript UI, locked npm dependencies, frontend tests and Vite build. |
+| `workwise/api/frontend.py` | Optional `/app/` static mount; missing builds leave an API-only install. |
 | `workwise/api/main.py` | Assemble the public FastAPI app, middleware, error handler and routers. |
 | `workwise/api/routes/` | Auth, companies, jobs, private applications, notification gateway and operational endpoints. |
 | `workwise/api/idempotency.py` | Actor/operation/key reservation and original response replay in the business transaction. |
@@ -55,6 +57,8 @@ Use absolute `workwise.*` imports to make these boundaries visible.
 | Restore verification copies | `python -m scripts.database.backup drill backups/<checkpoint>` |
 | Multiple-instance demo | `python -m scripts.smoke.scale --allow-service-interruption` |
 | Full test suite | `python -m pytest -q --tb=short` |
+| Native k6 fixture load | `python -m scripts.performance.run --engine k6` |
+| Temporary-table SQL benchmark | `python -m scripts.performance.query_plan` |
 
 The internal service and background commands require their configured databases
 and broker; Compose supplies those environments. For the complete Docker demo,

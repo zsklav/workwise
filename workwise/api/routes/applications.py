@@ -13,10 +13,10 @@ from sqlalchemy.orm import lazyload
 from workwise.api.concurrency import CONFLICT_DETAIL, commit_versioned, require_version
 from workwise.api.dependencies import DbSession
 from workwise.api.idempotency import IdempotencyKey, reserve, response as keyed_response
-from workwise.api.schemas import ApplicationCreate, ApplicationRead, ApplicationReview, ApplicationStatus
+from workwise.api.schemas import ApplicationCreate, ApplicationRead, ApplicationReview, ApplicationStatus, ApplicationSummaryRead
 from workwise.core.security import CurrentUser, require_company_access
 from workwise.core.tracing import capture_context
-from workwise.db.models import Job, JobApplication, OutboxEvent
+from workwise.db.models import Job, JobApplication, OutboxEvent, User
 from workwise.messaging.events import ApplicationChanged
 
 router = APIRouter(tags=["applications"])
@@ -99,6 +99,37 @@ def candidates(job_id: int, db: DbSession, user: CurrentUser, response: Response
     if status is not None:
         statement = statement.where(JobApplication.status == status)
     return list(db.scalars(statement.order_by(JobApplication.id).offset(offset).limit(limit)))
+
+
+def application_summaries(db, statement):
+    """One bounded joined query supplies the dashboard's labels, without per-row HTTP lookups."""
+    rows = db.execute(statement.add_columns(User.username).join(User, User.id == JobApplication.applicant_id))
+    return [{**ApplicationRead.model_validate(application).model_dump(),
+             "job_title": application.job.title, "company": application.job.employer.name,
+             "applicant_username": username, "job_deleted": application.job.deleted_at is not None}
+            for application, username in rows]
+
+
+@router.get("/applications/mine/summary", response_model=list[ApplicationSummaryRead])
+def mine_summary(db: DbSession, user: CurrentUser, response: Response, limit: Limit = 20, offset: Offset = 0,
+                 status: ApplicationStatus | None = None):
+    response.headers["Cache-Control"] = "no-store"
+    statement = select(JobApplication).where(JobApplication.applicant_id == user.id)
+    if status is not None:
+        statement = statement.where(JobApplication.status == status)
+    return application_summaries(db, statement.order_by(JobApplication.id).offset(offset).limit(limit))
+
+
+@router.get("/jobs/{job_id}/applications/summary", response_model=list[ApplicationSummaryRead])
+def candidates_summary(job_id: int, db: DbSession, user: CurrentUser, response: Response,
+                       limit: Limit = 20, offset: Offset = 0, status: ApplicationStatus | None = None):
+    job = find_job(db, job_id)
+    require_company_access(job.employer, user)
+    response.headers["Cache-Control"] = "no-store"
+    statement = select(JobApplication).where(JobApplication.job_id == job_id)
+    if status is not None:
+        statement = statement.where(JobApplication.status == status)
+    return application_summaries(db, statement.order_by(JobApplication.id).offset(offset).limit(limit))
 
 
 def find_application(db, application_id):

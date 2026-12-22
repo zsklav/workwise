@@ -291,6 +291,16 @@ per repeat) give coarse p99 estimates. No production SLO or maximum throughput
 is established. Docker results use a different environment and belong in their
 own CI artifacts, not an apples-to-apples speedup claim.
 
+## k6 and recovery verification
+
+The same synthetic fixture and nine HTTP workloads can also run through an
+installed k6 binary using `python -m scripts.performance.run --engine k6`.
+The [verification guide](verification.md#k6-load-tests) describes installation,
+request limits, warmup and percentile differences, report locations and the
+separate RabbitMQ outage/recovery demonstration. k6 is an optional local load
+generator; normal application dependencies and the default HTTPX runner do not
+require it. Generated traffic measures a workload, not real-user adoption.
+
 References: [PostgreSQL multicolumn indexes](https://www.postgresql.org/docs/17/indexes-multicolumn.html),
 [EXPLAIN](https://www.postgresql.org/docs/17/sql-explain.html),
 [HTTPX pooling and limits](https://www.python-httpx.org/advanced/resource-limits/),

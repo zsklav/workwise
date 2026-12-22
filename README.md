@@ -1,6 +1,6 @@
 # WorkWise
 
-A job-board backend built with FastAPI and PostgreSQL. It covers the parts a real
+A job board built with React, TypeScript, FastAPI and PostgreSQL. It covers the parts a real
 service needs around the CRUD: login with rotating tokens, ownership rules,
 safe concurrent edits, an event pipeline, monitoring, backups and CI.
 
@@ -19,12 +19,13 @@ without use. The full stack runs locally with Docker Compose.
 | Area | What is built |
 |---|---|
 | API | Jobs, companies, applications, search with filters and sorting, `/v1` prefix, OpenAPI docs at `/docs` |
+| Web UI | Responsive job search, login/signup, application tracking, employer dashboard and inbox; real API calls, React and TypeScript |
 | Auth | Argon2 passwords, JWT access tokens, single-use refresh tokens, logout everywhere, password reset by email, roles (member, admin) |
 | Safe writes | Version checks on every update (409 on stale edits), idempotency keys for retried creates, soft delete with admin restore |
 | Data | Alembic migrations, separate runtime and migration database users, backup and restore drills |
 | Events | Transactional outbox, RabbitMQ publisher and worker, retries, dead-letter queue, replay, in-app inbox |
 | Operations | JSON logs, Prometheus metrics, Grafana dashboards, OpenTelemetry traces, retention tools, per-IP rate limit |
-| Quality | 486 automated tests including PostgreSQL integration, ruff, dependency audit and coverage in CI, Docker smoke and failure demos |
+| Quality | 503 backend tests including PostgreSQL integration, 9 frontend tests, ruff, dependency audit and coverage in CI, Docker smoke and failure demos |
 
 ## Quick start
 
@@ -39,6 +40,13 @@ This needs a running PostgreSQL with the two database roles created first (see
 [Fresh PostgreSQL databases](#fresh-postgresql-databases)). Then open `http://127.0.0.1:8000/docs`. The full Windows and Docker steps are in
 [Docker setup](#docker-setup) and [Local setup](#local-setup). Request examples are
 under [API](#api).
+
+For the browser UI, run `npm ci` and `npm run build` inside `web/`, then start
+FastAPI and open `http://127.0.0.1:8000/app/`. Docker builds the UI automatically
+and serves it at `http://127.0.0.1:8001/app/` with the default configuration.
+The UI is a local implementation; it has not been deployed to the public Vercel
+demo. See [frontend setup and decisions](docs/frontend.md) for development,
+session behavior and a short demo script.
 
 ## Implemented
 
@@ -70,17 +78,43 @@ under [API](#api).
 ### Observability and delivery
 - JSON request logs with request IDs, bounded latency and error metrics, admin-only `/metrics`, and `/ready` separate from `/health`.
 - Optional Prometheus and Grafana stack with alert rules, and OpenTelemetry traces across HTTP, outbox, publisher, worker and inbox (Jaeger UI).
-- Repeatable HTTP and SQL performance reports with measured index tuning.
+- Repeatable HTTPX/k6 load and SQL performance reports with measured index tuning.
 - GitHub Actions: ruff, dependency audit, PostgreSQL tests with coverage, image build and HTTP container tests.
 
 See [distributed systems and failure demos](docs/distributed-systems.md) for the event flow,
 [password reset and resume upload](docs/password-reset-and-resume.md) for those two features, and the
 [Vercel and Supabase deploy guide](docs/deploy-vercel-supabase.md). A Render blueprint (`render.yaml`) also exists but is not used, because Render's free plan needs a card.
 
+## Reproduce the evidence
+
+The [verification guide](docs/verification.md) gives the fixture, limits, outputs
+and commands for each check:
+
+| Check | Command | Evidence |
+|---|---|---|
+| API/database behavior | `python -m pytest -q --tb=short` | Test result against dedicated PostgreSQL |
+| SQL pagination/index comparison | `python -m scripts.performance.query_plan` | Plans, row IDs, medians and buffer accesses |
+| k6 HTTP load | `python -m scripts.performance.run --engine k6` | Latency percentiles, throughput, failures and outbox counts |
+| Broker/worker recovery | `python -m scripts.smoke.distributed --allow-service-interruption` | Per-check JSON recovery report on a disposable stack |
+
+Native load runners require an empty business fixture in `workwise_test`; use
+the guide's rate-limit settings and install k6 before selecting that engine.
+The existing HTTPX runner remains available. [Peer testing](docs/peer-testing.md)
+exercises the actual user workflow; generated load is not evidence of adoption.
+The [architecture guide](docs/architecture.md) explains the process, transaction
+and database relationships.
+
+The [21 December verification checkpoint](docs/evidence/2026-12-21-verification.md)
+publishes generated aggregates: 495 passing tests, 3,600 measured k6 requests
+without failures, paired SQL results and ten real-container recovery assertions.
+It also records concurrent cursor cases with higher p95 latency and the limits
+of the shared-host experiment.
+
 ## Stack
 
 | Component | Technology |
 |---|---|
+| Browser UI | React, TypeScript, Vite; Vitest and Testing Library |
 | Runtime | Python 3.13; verified locally with 3.13.5 |
 | API and validation | FastAPI and Pydantic 2 |
 | Database | PostgreSQL; verified locally with 17.6 |
@@ -503,7 +537,18 @@ Separate persistence cases use real commits, check independent connections,
 and remove only their uniquely marked test rows. Tests are designed for sequential
 execution, not parallel workers.
 
-Latest local checkpoint: **486 tests passed** on 2026-12-20 against the dedicated
+Latest local checkpoint: **503 backend tests and 9 frontend tests passed** on
+2026-12-22. The backend suite used an isolated PostgreSQL 17.6 cluster, which was
+stopped and removed. The React production build, npm audit, Docker packaging and
+browser applicant/employer/inbox flow were also checked; see the
+[frontend checkpoint](docs/evidence/2026-12-22-frontend.md).
+
+The previous 2026-12-21 performance checkpoint passed 495 tests.
+k6 completed 3,600 measured HTTP requests without failures;
+the separate disposable Docker recovery demo passed ten assertions. See the
+[generated evidence and limits](docs/evidence/2026-12-21-verification.md).
+
+Previous checkpoint: **486 tests passed** on 2026-12-20 against the dedicated
 `workwise_test` database. The expanded cursor/offset benchmark completed 3,600
 measured HTTP requests without failures; [results and limits](docs/performance.md#cursor-comparison-checkpoint-2026-12-20)
 include concurrent cases where cursor tail latency was higher.
@@ -517,6 +562,7 @@ verified that a created job remains available after restarting Uvicorn.
 GitHub [CI runs](https://github.com/zsklav/workwise/actions/workflows/ci.yml) on
 pushes/PRs to main and manual dispatch. One job tests a fresh PostgreSQL setup;
 another builds the image, verifies HTTP, and exercises broker/worker failure recovery.
+A frontend job checks npm dependencies, UI tests and the production build.
 No image publication or live deployment occurs in this workflow.
 
 ## Observability
@@ -546,12 +592,16 @@ Built as a learning project and a portfolio piece. What is not done:
 - **Live deployment is partial.** The Vercel demo runs only the API and database. Events, notifications, monitoring, resume storage and email need a host with a persistent disk and background workers.
 - **Email.** The SMTP sender is untested against a real server, and addresses are not verified.
 - **Resumes.** PDF files are checked by format and size only, not scanned for malware.
-- **Not built:** MFA, a front end, off-host backup storage, and caching.
+- **Frontend scope.** The UI covers the core applicant/employer flows. Resume upload, password reset, job editing/deletion and admin tools are still API/Swagger workflows. Sessions are kept in memory, so reloading requires signing in again.
+- **Not built:** MFA, off-host backup storage, and caching.
 - Offset-based listings still scan earlier rows at large offsets. The job feed offers ID-based cursor pagination; other sorts and exact totals remain on `/v1/jobs`. See [the cursor contract](docs/performance.md#cursor-based-job-feed).
 
 Further reading: [performance baseline](docs/performance.md), [security hardening](docs/security-hardening.md),
 [backup and restore](docs/backup-restore.md), [multiple instances](docs/multiple-instances.md) and the
 [study guide](docs/study-guide.md).
+
+The [system design roadmap](docs/system-design-roadmap.md) ranks search relevance,
+shared resume storage and measured caching, with explicit acceptance checks.
 
 ## Engineering notes
 

@@ -8,9 +8,16 @@ From the project root with the virtual environment active:
 python -m pytest -v
 ```
 
-The current suite has 486 cases covering cursor pagination, idempotent creation, applications, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
+The current suite has 503 cases covering cursor pagination, idempotent creation, applications, private dashboard summaries, static frontend routing, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
 PostgreSQL, database constraints, migrations, transaction isolation, and independent-connection
 job/company persistence. All job and company endpoints use PostgreSQL.
+
+The frontend has 9 Vitest/Testing Library tests. From `web/`, run `npm ci`,
+`npm test` and `npm run build`. They check form login, memory-only sessions,
+concurrent token refresh, revocation, safe retries, cursor resets, employer
+conflict recovery and an unavailable inbox service. Fetch is mocked in these
+tests; browser checks against the Docker stack exercise the real API separately.
+See [frontend setup and demo](frontend.md).
 
 The 2026-12-14 native checkpoint passed all **483 tests** against an isolated
 PostgreSQL 17.6 cluster, which was stopped and removed after the run.
@@ -22,6 +29,21 @@ See [the feed contract](performance.md#cursor-based-job-feed).
 The subsequent pagination-benchmark update passed all **486 tests** against
 `workwise_test`. It adds checks for exact cursor-page membership, the expanded
 HTTP request budget, and identical offset/cursor results in the SQL experiment.
+
+The 2026-12-21 verification update passed all **495 tests** against an isolated
+PostgreSQL 17.6 cluster. New checks cover k6 request budgets, local-target
+restrictions, failure accounting and credential isolation, plus pass/fail
+recovery reports that retain completed checks without copying sensitive error
+text. Real load and service-interruption runs are separate from these unit tests;
+see [the verification guide](verification.md).
+
+The 2026-12-22 frontend checkpoint passed **503 backend tests and 9 frontend
+tests**. The eight new backend cases cover unauthenticated dashboard reads,
+owned-company pagination, private application summaries, closed-listing history,
+owner/admin boundaries, one joined summary query and optional static routing.
+Browser checks used fictional accounts in a separate Docker stack, including
+application submission, employer review, job posting and real inbox delivery.
+See the [checkpoint and limits](evidence/2026-12-22-frontend.md).
 
 `tests/api/test_concurrency.py` checks stale PUT/PATCH/DELETE, strict version
 validation, retries, identical-value writes and version-only PATCH. Four real

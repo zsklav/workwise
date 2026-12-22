@@ -13,3 +13,12 @@ backups
 backup-reports
 **/*.dump
 render.yaml
+**/node_modules
+web/dist
+performance-results
+.npm-cache
+**/*.tsbuildinfo
+workindia-challenge
+docs
+tests
+.ruff_cache

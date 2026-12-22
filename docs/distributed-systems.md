@@ -107,6 +107,16 @@ It restores stopped services in a `finally` block and retains volumes and demo
 records. GitHub Actions runs it on its disposable stack after the HTTP smoke test.
 Do not run this interruption script on a shared or production environment.
 
+Each run now writes `performance-results/distributed-recovery.json`: completed
+checks, UTC timestamps, overall pass/fail and a sanitized error type on failure.
+Use `--report <path>` to select another report. A failed run retains only the
+assertions completed before the failure and must not be described as a passing
+recovery demonstration. The `service_restart_requested` flag records that
+Compose accepted the final restart request; it does not independently prove
+service health. CI uploads this report even when the smoke step fails. See the
+[verification guide](verification.md#rabbitmq-outage-and-recovery) for a separate
+Compose project and the full reproduction workflow.
+
 To inspect without stopping services:
 
 ```powershell

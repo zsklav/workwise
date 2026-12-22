@@ -13,3 +13,5 @@ performance-results
 data
 *.dump
 workindia-challenge
+web/node_modules
+web/dist
