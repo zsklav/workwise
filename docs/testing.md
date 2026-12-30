@@ -8,16 +8,28 @@ From the project root with the virtual environment active:
 python -m pytest -v
 ```
 
-The current suite has 503 cases covering cursor pagination, idempotent creation, applications, private dashboard summaries, static frontend routing, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
+The current suite has 518 cases covering cursor pagination, idempotent creation, applications, private external tracking, private dashboard summaries, static frontend routing, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
 PostgreSQL, database constraints, migrations, transaction isolation, and independent-connection
 job/company persistence. All job and company endpoints use PostgreSQL.
 
-The frontend has 9 Vitest/Testing Library tests. From `web/`, run `npm ci`,
+The frontend and extension have 25 Vitest/Testing Library tests. From `web/`, run `npm ci`,
 `npm test` and `npm run build`. They check form login, memory-only sessions,
 concurrent token refresh, revocation, safe retries, cursor resets, employer
 conflict recovery and an unavailable inbox service. Fetch is mocked in these
 tests; browser checks against the Docker stack exercise the real API separately.
+The UI refinement adds a check for readable application notifications, unchanged
+unknown messages and read-marker updates without per-notification lookup calls.
+Its desktop/mobile visual checks use an isolated fictional HTTP fixture, not
+the user's database; they do not revalidate background delivery or backend auth.
 See [frontend setup and demo](frontend.md).
+
+The extension MVP adds 15 PostgreSQL cases for external ownership (including
+admin isolation), URL/input validation, versioned edits/deletes, retry snapshots,
+concurrent deduplication and migration preservation. Extension tests use real
+extractor/worker modules with simulated Chrome APIs. A separate local check ran
+the worker against a real isolated WorkWise API and database, then exercised the
+tracker through a browser. Actual unpacked installation, permission prompts and
+live ATS compatibility remain manual checks; see [extension setup](extension.md).
 
 The 2026-12-14 native checkpoint passed all **483 tests** against an isolated
 PostgreSQL 17.6 cluster, which was stopped and removed after the run.

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "WorkWise Application Capture",
+  "version": "0.1.0",
+  "description": "Capture a role, review a submission confirmation and save to your private WorkWise tracker.",
+  "minimum_chrome_version": "120",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capture with WorkWise"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

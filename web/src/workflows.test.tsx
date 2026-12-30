@@ -104,7 +104,7 @@ test("application retries reuse the operation key, while an edited note gets a n
     " with a new detail",
   );
   await user.click(screen.getByRole("button", { name: "Send application" }));
-  await screen.findByText("You're in the running.");
+  await screen.findByText("Application submitted");
   const keys = fetcher.mock.calls.map(([, init]) =>
     new Headers((init as RequestInit).headers).get("Idempotency-Key"),
   );
@@ -201,4 +201,42 @@ test("an unavailable notification service shows a recoverable state", async () =
     await screen.findByText("Your inbox is taking a moment."),
   ).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+});
+
+test("inbox presents application updates, preserves unknown messages and updates the read marker", async () => {
+  const note = {
+    event_id: "event-1",
+    job_id: 10,
+    company_id: 1,
+    message: "Application #30 for job #10: shortlisted.",
+    occurred_at: "2026-12-01T10:00:00Z",
+    created_at: "2026-12-01T10:00:00Z",
+    read_at: null,
+  };
+  const fetcher = vi.fn(async (_url: string, init?: RequestInit) =>
+    init?.method === "PATCH"
+      ? json({ ...note, read_at: "2026-12-01T11:00:00Z" })
+      : json([
+          note,
+          {
+            ...note,
+            event_id: "event-2",
+            message: "A future event message.",
+            read_at: "2026-12-01T10:30:00Z",
+          },
+        ]),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const user = userEvent.setup();
+  render(<Inbox />);
+  await screen.findByText("Application shortlisted");
+  expect(screen.getByText("Application #30 · Job #10")).toBeInTheDocument();
+  expect(screen.getByText("A future event message.")).toBeInTheDocument();
+  expect(screen.getByText("1 unread on this page")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Mark read" }));
+  await screen.findByText("0 unread on this page");
+  expect(
+    screen.queryByRole("button", { name: "Mark read" }),
+  ).not.toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

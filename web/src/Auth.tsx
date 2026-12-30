@@ -46,7 +46,7 @@ export default function Auth({
   }
   return (
     <Modal
-      title={signup ? "Your next chapter starts here." : "Welcome back."}
+      title={signup ? "Create your WorkWise account" : "Welcome back."}
       close={close}
     >
       <p className="modal-description">

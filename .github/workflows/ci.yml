@@ -30,6 +30,11 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm audit --audit-level=high
+      - name: Check buildless extension syntax
+        run: |
+          node --check ../extension/background.js
+          node --check ../extension/content.js
+          node --check ../extension/popup.js
       - run: npm test
       - run: npm run build
 

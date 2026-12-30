@@ -4,6 +4,17 @@ A React/TypeScript UI for the existing API, using Vite, plain CSS and Lucide
 icons. It reads real API data; it does not substitute hardcoded jobs when a
 request fails. Existing seed data is explicitly fictional.
 
+The UI preserves the forest-green palette and DM Sans/Manrope typography while
+using task-focused dashboard headings, readable notification titles, page-scoped
+counts, removable filter chips and single-column cards on small phones. Unknown
+notification messages are displayed unchanged; formatting a known message adds
+no per-item API lookups. Current validation includes 25 frontend/extension tests.
+
+**My applications → External tracker** is a separate applicant-private view for
+off-platform roles. It supports manual entries, browser captures, status/notes
+updates, filtering and version-checked edits/removal. Captures are user-reviewed
+records, not employer verification. See [extension setup](extension.md).
+
 ## Run it
 
 With the backend and PostgreSQL configured, install Node 24 LTS and run:

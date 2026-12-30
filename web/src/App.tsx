@@ -3,6 +3,8 @@ import {
   BriefcaseBusiness,
   Building2,
   CheckCircle2,
+  CircleAlert,
+  Info,
   LogOut,
   Menu,
   X,
@@ -12,9 +14,10 @@ import Auth from "./Auth";
 import Jobs, { JobDetails } from "./Jobs";
 import { Applications, Employer, Inbox } from "./Dashboards";
 import { Empty } from "./ui";
+import ExternalTracker from "./ExternalTracker";
 import type { Job, User } from "./types";
 
-type Page = "jobs" | "applications" | "employer" | "inbox";
+type Page = "jobs" | "applications" | "external" | "employer" | "inbox";
 const pages: { id: Page; label: string }[] = [
   { id: "jobs", label: "Find a role" },
   { id: "applications", label: "My applications" },
@@ -23,7 +26,9 @@ const pages: { id: Page; label: string }[] = [
 ];
 function currentPage(): Page {
   const value = location.hash.slice(1);
-  return pages.some((page) => page.id === value) ? (value as Page) : "jobs";
+  return value === "external" || pages.some((page) => page.id === value)
+    ? (value as Page)
+    : "jobs";
 }
 
 export default function App() {
@@ -32,7 +37,18 @@ export default function App() {
   const [auth, setAuth] = useState(false);
   const [job, setJob] = useState<Job>();
   const [notice, setNotice] = useState("");
+  const [noticeTone, setNoticeTone] = useState<"success" | "error" | "info">(
+    "success",
+  );
+  const [signingOut, setSigningOut] = useState(false);
   const [menu, setMenu] = useState(false);
+  function notify(
+    text: string,
+    tone: "success" | "error" | "info" = "success",
+  ) {
+    setNotice(text);
+    setNoticeTone(tone);
+  }
   useEffect(() => {
     const update = () => {
       setPage(currentPage());
@@ -42,7 +58,7 @@ export default function App() {
     window.addEventListener("hashchange", update);
     onSessionExpired(() => {
       setUser(null);
-      setNotice("Your session has ended. Sign in again to continue.");
+      notify("Your session has ended. Sign in again to continue.", "info");
     });
     return () => window.removeEventListener("hashchange", update);
   }, []);
@@ -51,14 +67,27 @@ export default function App() {
     const timer = setTimeout(() => setNotice(""), 6000);
     return () => clearTimeout(timer);
   }, [notice]);
+  useEffect(() => {
+    const titles = {
+      jobs: "Find a role",
+      applications: "My applications",
+      external: "External applications",
+      employer: "Hiring workspace",
+      inbox: "Notifications",
+    };
+    document.title = `${titles[page]} | WorkWise`;
+  }, [page]);
   async function logout() {
+    setSigningOut(true);
     try {
       await api("/auth/logout", { method: "POST" }, true);
       setSession(null);
       setUser(null);
-      setNotice("You’re signed out on all sessions.");
+      notify("You’re signed out on all sessions.");
     } catch (error) {
-      setNotice(message(error));
+      notify(message(error), "error");
+    } finally {
+      setSigningOut(false);
     }
   }
   return (
@@ -88,8 +117,18 @@ export default function App() {
               <a
                 href={`#${item.id}`}
                 key={item.id}
-                aria-current={page === item.id ? "page" : undefined}
-                className={page === item.id ? "active" : ""}
+                aria-current={
+                  page === item.id ||
+                  (page === "external" && item.id === "applications")
+                    ? "page"
+                    : undefined
+                }
+                className={
+                  page === item.id ||
+                  (page === "external" && item.id === "applications")
+                    ? "active"
+                    : ""
+                }
               >
                 {item.label}
               </a>
@@ -107,6 +146,8 @@ export default function App() {
                 <button
                   className="icon-button"
                   aria-label="Sign out everywhere"
+                  title="Sign out of all sessions"
+                  disabled={signingOut}
                   onClick={logout}
                 >
                   <LogOut size={19} />
@@ -136,10 +177,10 @@ export default function App() {
             <Empty
               title={
                 page === "employer"
-                  ? "Great teams start with a connection."
+                  ? "Manage your hiring"
                   : page === "inbox"
                     ? "Your updates, in one place."
-                    : "Keep your next move in sight."
+                    : "Track your applications"
               }
               action={
                 <button
@@ -157,31 +198,35 @@ export default function App() {
           </section>
         ) : page === "applications" ? (
           <Applications key={user.id} />
+        ) : page === "external" ? (
+          <ExternalTracker key={user.id} />
         ) : page === "employer" ? (
-          <Employer key={user.id} notify={setNotice} />
+          <Employer key={user.id} notify={notify} />
         ) : (
           <Inbox key={user.id} />
         )}
-        <section className="bottom-banner">
-          <div>
-            <span className="banner-icon">
-              <Building2 size={24} />
-            </span>
+        {page === "jobs" && (
+          <section className="bottom-banner">
             <div>
-              <h3>Good people make great teams.</h3>
-              <p>Your next teammate might be right around the corner.</p>
+              <span className="banner-icon">
+                <Building2 size={24} />
+              </span>
+              <div>
+                <h3>Good people make great teams.</h3>
+                <p>Publish a role and manage applications in one workspace.</p>
+              </div>
             </div>
-          </div>
-          <a className="button secondary" href="#employer">
-            Post an opportunity
-          </a>
-        </section>
+            <a className="button secondary" href="#employer">
+              Post an opportunity
+            </a>
+          </section>
+        )}
       </main>
       <footer className="site-footer">
         <a className="footer-brand" href="#jobs">
           workwise.
         </a>
-        <p>A little more possibility. A little less guesswork.</p>
+        <p>Job search and hiring, in one place.</p>
         <span>
           <BriefcaseBusiness size={15} />
           Good work starts here.
@@ -193,9 +238,7 @@ export default function App() {
           signedIn={(user) => {
             setUser(user);
             setAuth(false);
-            setNotice(
-              `Welcome, ${user.username}. Let’s find your next chapter.`,
-            );
+            notify(`Welcome, ${user.username}.`);
           }}
         />
       )}
@@ -206,12 +249,21 @@ export default function App() {
           close={() => setJob(undefined)}
           user={user}
           signIn={() => setAuth(true)}
-          notify={setNotice}
+          notify={notify}
         />
       )}
       {notice && (
-        <div className="toast" role="status">
-          <CheckCircle2 size={20} />
+        <div
+          className={`toast toast-${noticeTone}`}
+          role={noticeTone === "error" ? "alert" : "status"}
+        >
+          {noticeTone === "error" ? (
+            <CircleAlert size={20} />
+          ) : noticeTone === "info" ? (
+            <Info size={20} />
+          ) : (
+            <CheckCircle2 size={20} />
+          )}
           <span>{notice}</span>
           <button
             className="icon-button"

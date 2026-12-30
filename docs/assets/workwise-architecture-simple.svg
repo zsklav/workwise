@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="920" viewBox="0 0 1640 920">
+<rect width="1640" height="920" fill="#10121b"/>
+<text x="80" y="75.78" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" fill="#f4f1ff">WORKWISE: SIMPLE ARCHITECTURE</text>
+<text x="82" y="123.63" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#b7b5c9">7 boxes — job/application save + background notification flow</text>
+<rect x="90" y="215" width="300" height="150" rx="18" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3"/>
+<text x="240.0" y="261.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#26193c">CLIENT</text>
+<text x="240.0" y="307.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">Swagger / API client</text>
+<rect x="620" y="215" width="300" height="150" rx="18" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3"/>
+<text x="770.0" y="261.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#26193c">WORKWISE API</text>
+<text x="770.0" y="307.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">FastAPI</text>
+<rect x="1230" y="215" width="300" height="150" rx="18" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3"/>
+<text x="1380.0" y="261.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#26193c">BUSINESS DB</text>
+<text x="1380.0" y="307.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">Users / Companies / Jobs</text>
+<text x="1380.0" y="334.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">Applications / OUTBOX</text>
+<rect x="1230" y="585" width="300" height="150" rx="18" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3"/>
+<text x="1380.0" y="631.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#26193c">PUBLISHER</text>
+<text x="1380.0" y="677.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">Pending events bhejta hai</text>
+<rect x="860" y="585" width="250" height="150" rx="18" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3"/>
+<text x="985.0" y="631.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#26193c">RABBITMQ</text>
+<text x="985.0" y="677.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">Message queue</text>
+<rect x="500" y="585" width="250" height="150" rx="18" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3"/>
+<text x="625.0" y="631.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#26193c">WORKER</text>
+<text x="625.0" y="677.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">Notification save karta hai</text>
+<rect x="90" y="585" width="300" height="150" rx="18" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3"/>
+<text x="240.0" y="631.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#26193c">NOTIFICATION DB</text>
+<text x="240.0" y="677.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#26193c">Notifications + receipts</text>
+<line x1="390" y1="290" x2="620" y2="290" stroke="#ffb52e" stroke-width="4"/>
+<polygon points="620,290 605.0,283.0 605.0,297.0" fill="#ffb52e"/>
+<text x="505" y="262.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Request</text>
+<line x1="920" y1="290" x2="1230" y2="290" stroke="#ffb52e" stroke-width="4"/>
+<polygon points="1230,290 1215.0,283.0 1215.0,297.0" fill="#ffb52e"/>
+<text x="1075" y="262.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Save / read</text>
+<line x1="1380" y1="585" x2="1380" y2="365" stroke="#ffb52e" stroke-width="4"/>
+<polygon points="1380,365 1373.0,380.0 1387.0,380.0" fill="#ffb52e"/>
+<text x="1480" y="472.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Read Outbox</text>
+<line x1="1230" y1="660" x2="1110" y2="660" stroke="#ffb52e" stroke-width="4"/>
+<polygon points="1110,660 1125.0,667.0 1125.0,653.0" fill="#ffb52e"/>
+<text x="1170" y="632.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Event</text>
+<line x1="860" y1="660" x2="750" y2="660" stroke="#ffb52e" stroke-width="4"/>
+<polygon points="750,660 765.0,667.0 765.0,653.0" fill="#ffb52e"/>
+<text x="805" y="632.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Message</text>
+<line x1="500" y1="660" x2="390" y2="660" stroke="#ffb52e" stroke-width="4"/>
+<polygon points="390,660 405.0,667.0 405.0,653.0" fill="#ffb52e"/>
+<text x="445" y="632.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Save</text>
+<text x="80" y="810.25" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#f4f1ff">Outbox = same Business DB ke andar. Notification DB = alag database.</text>
+<text x="80" y="856.63" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#b7b5c9">API pehle save karke jawab deta hai. Notification ka kaam background mein hota hai.</text>
+</svg>

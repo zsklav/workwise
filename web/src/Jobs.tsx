@@ -61,7 +61,7 @@ export function JobDetails({
     }
   }
   return (
-    <Modal title="A closer look" close={close} wide>
+    <Modal title="Role overview" close={close} wide>
       <div className="detail-intro">
         <CompanyMark name={job.company} large />
         <div>
@@ -94,7 +94,7 @@ export function JobDetails({
       {applied ? (
         <div className="success-panel">
           <CheckCheck size={25} />
-          <h4>You're in the running.</h4>
+          <h4>Application submitted</h4>
           <p>
             Your application is with {job.company}. Follow its progress in My
             applications.
@@ -105,7 +105,7 @@ export function JobDetails({
         </div>
       ) : !user ? (
         <div className="apply-footer">
-          <p>Looks like a good fit? Let's make it official.</p>
+          <p>Sign in to submit an application for this role.</p>
           <button className="button primary" onClick={signIn}>
             Sign in to apply
           </button>
@@ -273,24 +273,29 @@ export default function Jobs({
       <section className="jobs-section" aria-label="Job listings">
         <div className="section-top">
           <div>
-            <p className="eyebrow">TAKE A LOOK AROUND</p>
-            <h2>Make room for what's next.</h2>
+            <p className="eyebrow">EXPLORE OPPORTUNITIES</p>
+            <h2>Find your next role.</h2>
           </div>
           <button
             className="button secondary mobile-filter-button"
             onClick={() => setMobileFilters(!mobileFilters)}
+            aria-expanded={mobileFilters}
+            aria-controls="job-filters"
           >
             <SlidersHorizontal size={17} />
             Filters{activeCount > 0 && ` (${activeCount})`}
           </button>
         </div>
         <div className="job-layout">
-          <aside className={`filters ${mobileFilters ? "filters-open" : ""}`}>
+          <aside
+            id="job-filters"
+            className={`filters ${mobileFilters ? "filters-open" : ""}`}
+          >
             <div className="filter-heading">
-              <h3>Make it your own</h3>
+              <h3>Filter roles</h3>
               <button onClick={clear}>Reset</button>
             </div>
-            <p>Find the details that fit your life.</p>
+            <p>Refine your search.</p>
             <div className="filter-group">
               <h4>Work preference</h4>
               <label className="checkbox-label">
@@ -373,8 +378,10 @@ export default function Jobs({
             </div>
             <div className="sidebar-note">
               <Sparkles size={21} />
-              <h4>A small step, a new start.</h4>
-              <p>You don't need everything figured out to find a good fit.</p>
+              <h4>Keep your search organised.</h4>
+              <p>
+                Apply for roles and track hiring decisions in one workspace.
+              </p>
               {!user && <button onClick={signIn}>Create your account</button>}
             </div>
           </aside>
@@ -386,11 +393,13 @@ export default function Jobs({
                 </h3>
                 <span>
                   {jobs.loading
-                    ? "Finding your next move…"
-                    : `${jobs.data?.items.length ?? 0} roles on this page`}
+                    ? "Loading roles…"
+                    : jobs.error
+                      ? "Results unavailable"
+                      : `${jobs.data?.items.length ?? 0} roles on this page · Page ${previous.length + 1}`}
                 </span>
               </div>
-              <span className="sort-label">Listed in posting order</span>
+              <span className="sort-label">Posting order · Oldest first</span>
             </div>
             {(search || activeCount > 0) && (
               <div className="active-filters">
@@ -428,6 +437,31 @@ export default function Jobs({
                     <X size={13} />
                   </button>
                 )}
+                {company && (
+                  <button
+                    onClick={() => {
+                      setCompany("");
+                      resetPage();
+                    }}
+                    aria-label="Remove company filter"
+                  >
+                    {companies.data?.find((item) => String(item.id) === company)
+                      ?.name || "Company"}
+                    <X size={13} />
+                  </button>
+                )}
+                {minimum && (
+                  <button
+                    onClick={() => {
+                      setMinimum("");
+                      resetPage();
+                    }}
+                    aria-label="Remove minimum pay filter"
+                  >
+                    Minimum pay: {Number(minimum).toLocaleString("en-IN")}
+                    <X size={13} />
+                  </button>
+                )}
               </div>
             )}
             {jobs.error ? (
@@ -436,7 +470,11 @@ export default function Jobs({
               <Loading text="Finding opportunities…" />
             ) : !jobs.data?.items.length ? (
               <Empty
-                title="Nothing here just yet."
+                title={
+                  search || activeCount
+                    ? "No matching roles"
+                    : "No open roles yet"
+                }
                 action={
                   <button className="button secondary" onClick={clear}>
                     Clear filters
@@ -505,9 +543,6 @@ export function JobCard({ job, open }: { job: Job; open: () => void }) {
         ) : (
           <span>On location</span>
         )}
-        <span>
-          {job.job_type ? typeLabels[job.job_type] : "Details inside"}
-        </span>
       </div>
       <div className="card-bottom">
         <div>

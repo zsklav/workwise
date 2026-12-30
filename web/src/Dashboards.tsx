@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { api, ApiError, message, query, requestKey } from "./api";
+import { ApplicationTabs } from "./ExternalTracker";
 import {
   CompanyMark,
   date,
@@ -39,13 +40,23 @@ export function Applications() {
   return (
     <section className="dashboard">
       <PageHeading
-        eyebrow="ONE STEP AT A TIME"
-        title="Your next chapter, in progress."
-        description="A little clarity on every application you've sent."
+        eyebrow="CANDIDATE WORKSPACE"
+        title="My applications"
+        description="Track your applications and the latest hiring decisions."
         refresh={result.refresh}
       />
+      <ApplicationTabs />
       <div className="dashboard-toolbar">
-        <h3>My applications</h3>
+        <h3>
+          Application history{" "}
+          <span className="page-count">
+            {result.loading
+              ? "Loading…"
+              : result.error
+                ? "Unavailable"
+                : `${result.data?.length ?? 0} on this page`}
+          </span>
+        </h3>
         <label className="visually-hidden" htmlFor="application-status">
           Filter application status
         </label>
@@ -69,8 +80,19 @@ export function Applications() {
       ) : result.loading ? (
         <Loading />
       ) : !result.data?.length ? (
-        <Empty title="Your next move starts with an application.">
-          Find a role that catches your eye, then send a note to the team.
+        <Empty
+          title={
+            status ? "No applications with this status" : "No applications yet"
+          }
+          action={
+            <a className="button primary" href="#jobs">
+              Browse open roles
+            </a>
+          }
+        >
+          {status
+            ? "Choose another status to see your other applications."
+            : "Explore open roles and submit your first application to start tracking its progress here."}
         </Empty>
       ) : (
         <div className="application-list">
@@ -83,6 +105,8 @@ export function Applications() {
                 <span>
                   Applied {date(item.created_at)}
                   {item.job_deleted && " · Listing closed"}
+                  {item.updated_at !== item.created_at &&
+                    ` · Updated ${date(item.updated_at)}`}
                 </span>
                 {item.cover_letter && (
                   <p className="application-letter">{item.cover_letter}</p>
@@ -132,11 +156,20 @@ export function Inbox() {
   return (
     <section className="dashboard">
       <PageHeading
-        eyebrow="A LITTLE UPDATE"
-        title="You're in the loop."
-        description="Updates from your applications and your hiring activity."
+        eyebrow="ACTIVITY"
+        title="Notifications"
+        description="Application updates and hiring activity, in one place."
         refresh={result.refresh}
       />
+      {!result.loading && !result.error && !!result.data?.length && (
+        <div className="dashboard-toolbar">
+          <h3>Recent updates</h3>
+          <span className="page-count">
+            {result.data.filter((item) => !item.read_at).length} unread on this
+            page
+          </span>
+        </div>
+      )}
       {error && <ErrorNotice>{error}</ErrorNotice>}
       {result.loading ? (
         <Loading />
@@ -153,8 +186,8 @@ export function Inbox() {
           status is still available in My applications.
         </Empty>
       ) : !result.data?.length ? (
-        <Empty title="All quiet for now.">
-          New updates will appear here. You can check back any time.
+        <Empty title="No notifications yet">
+          Updates will appear here as your applications progress.
         </Empty>
       ) : (
         <div className="notification-list">
@@ -167,7 +200,7 @@ export function Inbox() {
                 <Bell size={20} />
               </span>
               <div>
-                <p>{item.message}</p>
+                <NotificationMessage item={item} />
                 <small>
                   {date(item.occurred_at)}
                   {item.read_at ? " · Read" : " · Unread"}
@@ -194,6 +227,30 @@ export function Inbox() {
         change={setOffset}
       />
     </section>
+  );
+}
+
+function NotificationMessage({ item }: { item: Notification }) {
+  // Translate the known event message without additional per-row API requests.
+  // Keep unknown/future messages intact rather than guessing their meaning.
+  const match =
+    /^Application #(\d+) for job #(\d+): (applied|shortlisted|hired|rejected)\.$/.exec(
+      item.message,
+    );
+  const titles: Record<string, string> = {
+    applied: "Application received",
+    shortlisted: "Application shortlisted",
+    hired: "Application marked as hired",
+    rejected: "Application not selected",
+  };
+  if (!match) return <p>{item.message}</p>;
+  return (
+    <>
+      <p className="notification-title">{titles[match[3]]}</p>
+      <p className="notification-detail">
+        Application #{match[1]} · Job #{match[2]}
+      </p>
+    </>
   );
 }
 
@@ -291,7 +348,7 @@ function CompanyForm({
     }
   }
   return (
-    <Modal title="Give your team a home." close={close}>
+    <Modal title="Create a company" close={close}>
       <p className="modal-description">
         Create a company to start posting opportunities.
       </p>
@@ -366,7 +423,7 @@ function JobForm({
     }
   }
   return (
-    <Modal title="Make room for someone great." close={close} wide>
+    <Modal title="Post a role" close={close} wide>
       <p className="modal-description">
         Post a role at <strong>{company.name}</strong>.
       </p>
@@ -476,7 +533,7 @@ function Candidates({ job, close }: { job: Job; close: () => void }) {
     }
   }
   return (
-    <Modal title="Meet your next teammate." close={close} wide>
+    <Modal title="Review applications" close={close} wide>
       <p className="modal-description">
         Applications for <strong>{job.title}</strong>.
       </p>
@@ -486,8 +543,8 @@ function Candidates({ job, close }: { job: Job; close: () => void }) {
       ) : result.loading ? (
         <Loading />
       ) : !result.data?.length ? (
-        <Empty title="The right people are on their way.">
-          Applications for this role will appear here.
+        <Empty title="No applications yet">
+          Candidate applications and cover notes for this role will appear here.
         </Empty>
       ) : (
         <div className="candidate-list">
@@ -559,9 +616,9 @@ export function Employer({ notify }: { notify: (text: string) => void }) {
   return (
     <section className="dashboard">
       <PageHeading
-        eyebrow="GROW SOMETHING GOOD"
-        title="Your team’s next chapter."
-        description="A simple home for your opportunities and the people behind them."
+        eyebrow="EMPLOYER WORKSPACE"
+        title="Hiring workspace"
+        description="Manage your companies, publish roles and review applications."
         refresh={() => {
           companies.refresh();
           jobs.refresh();
@@ -586,7 +643,7 @@ export function Employer({ notify }: { notify: (text: string) => void }) {
         <Loading />
       ) : !companies.data?.length ? (
         <Empty
-          title="Let's put your team on the map."
+          title="Create your company profile"
           action={
             <button
               className="button primary"
@@ -626,7 +683,7 @@ export function Employer({ notify }: { notify: (text: string) => void }) {
             }}
           />
           <div className="dashboard-toolbar">
-            <h3>Opportunities at {current?.name}</h3>
+            <h3>Roles at {current?.name}</h3>
             <button className="button primary" onClick={() => setModal("job")}>
               <Plus size={17} />
               Post a role
@@ -637,8 +694,18 @@ export function Employer({ notify }: { notify: (text: string) => void }) {
           ) : jobs.loading ? (
             <Loading />
           ) : !jobs.data?.length ? (
-            <Empty title="Your next great hire starts here.">
-              Post your first opportunity to start receiving applications.
+            <Empty
+              title="No open roles yet"
+              action={
+                <button
+                  className="button primary"
+                  onClick={() => setModal("job")}
+                >
+                  Post your first role
+                </button>
+              }
+            >
+              Publish a role at {current?.name} to start receiving applications.
             </Empty>
           ) : (
             <div className="employer-jobs">
@@ -682,7 +749,7 @@ export function Employer({ notify }: { notify: (text: string) => void }) {
             setSelected(company.id);
             setCompanyOffset(0);
             companies.refresh();
-            notify("Your company is ready. Let’s find your next teammate.");
+            notify("Company created. You can now publish a role.");
           }}
         />
       )}

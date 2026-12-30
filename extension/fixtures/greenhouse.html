@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WorkWise test fixture · Greenhouse-style flow</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        "title": "Backend Intern",
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "Fictional Northwind Labs"
+        },
+        "jobLocation": {
+          "@type": "Place",
+          "address": { "addressLocality": "Bengaluru" }
+        }
+      }
+    </script>
+    <style>
+      body {
+        font: 16px system-ui;
+        max-width: 760px;
+        margin: 60px auto;
+        padding: 20px;
+        color: #243630;
+        background: #f7f9f8;
+      }
+      button {
+        background: #173e32;
+        color: white;
+        padding: 14px;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .note {
+        background: #fff3d9;
+        padding: 18px;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="note">
+      LOCAL TEST FIXTURE ONLY. This is not Greenhouse and does not submit a real
+      job application.
+    </p>
+    <main>
+      <p class="company-name">Fictional Northwind Labs</p>
+      <h1 class="app-title">Backend Intern</h1>
+      <p class="location">Bengaluru</p>
+      <p>
+        1. Capture this page with WorkWise.<br />2. Click the simulated
+        submission.<br />3. Review the detected confirmation in the extension.
+      </p>
+      <form id="application">
+        <button>Simulate application submission</button>
+      </form>
+      <div id="application_confirmation" role="status" hidden>
+        Your application has been submitted. Thank you for applying!
+      </div>
+    </main>
+    <script>
+      document.querySelector("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.querySelector("form").hidden = true;
+        document.querySelector('script[type="application/ld+json"]').remove();
+        document.querySelector("h1").textContent = "Application received";
+        document.querySelector("#application_confirmation").hidden = false;
+      });
+    </script>
+  </body>
+</html>

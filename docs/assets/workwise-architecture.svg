@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1780" viewBox="0 0 2400 1780">
+  <rect width="2400" height="1780" fill="#10121b" />
+  <text x="80" y="86.88" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="48" font-weight="700" fill="#f4f1ff">WORKWISE ARCHITECTURE</text>
+  <text x="82" y="133.06" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="400" fill="#b7b5c9">Full local stack  /  business writes + background events + inbox reads</text>
+  <polyline points="1535,88 1590,88" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <text x="1608" y="90.63" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#f4f1ff">Business + events</text>
+  <polyline points="1950,88 2005,88" fill="none" stroke="#61dec5" stroke-width="4" stroke-linejoin="round" />
+  <text x="2022" y="90.63" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#f4f1ff">Inbox requests</text>
+  <rect x="80" y="225" width="350" height="225" rx="24" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <text x="255" y="285.54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#26193c">CLIENT</text>
+  <text x="255" y="335.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#26193c">Swagger / API client</text>
+  <text x="255" y="368.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#26193c">Owner or applicant</text>
+  <text x="255" y="401.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#26193c">Access token on protected calls</text>
+  <rect x="660" y="205" width="450" height="285" rx="24" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <text x="885" y="264.73" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="33" font-weight="700" fill="#26193c">WORKWISE API</text>
+  <text x="885" y="305.98" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="33" font-weight="700" fill="#26193c">FastAPI</text>
+  <text x="885" y="361.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Validate input (Pydantic)</text>
+  <text x="885" y="396.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Check identity + permissions</text>
+  <text x="885" y="431.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Apply business rules</text>
+  <polyline points="430,289 660,289" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="660,289 641.0,281.0 641.0,297.0" fill="#ffb52e" />
+  <text x="545" y="252.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">HTTP request</text>
+  <text x="545" y="279.21999999999997" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">+ access token</text>
+  <polyline points="660,412 430,412" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="430,412 449.0,420.0 449.0,404.0" fill="#ffb52e" />
+  <text x="545" y="447.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#b7b5c9">JSON response</text>
+  <path d="M 1630 219.0 V 541.0 C 1630 579.6666666666666 2300 579.6666666666666 2300 541.0 V 219.0" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <ellipse cx="1965.0" cy="219.0" rx="335.0" ry="29.0" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <text x="1965" y="290.54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#26193c">BUSINESS DATABASE</text>
+  <text x="1965" y="332.06" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="400" fill="#26193c">PostgreSQL</text>
+  <text x="1965" y="372.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#26193c">Users  /  Companies  /  Jobs  /  Applications</text>
+  <text x="1965" y="404.83" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#26193c">Refresh sessions  /  Idempotency records</text>
+  <rect x="1680" y="434" width="570" height="84" rx="15" fill="#ffdfa3" stroke="#c87800" stroke-width="2" />
+  <text x="1965" y="467.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#26193c">OUTBOX EVENTS</text>
+  <text x="1965" y="500.01" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="400" fill="#26193c">Business change + event: ONE transaction</text>
+  <polyline points="1110,290 1630,290" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="1630,290 1611.0,282.0 1611.0,298.0" fill="#ffb52e" />
+  <text x="1370" y="258.44" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#f4f1ff">Read / write</text>
+  <text x="1370" y="287.24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#f4f1ff">SQLAlchemy + Psycopg</text>
+  <polyline points="1630,405 1110,405" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="1110,405 1129.0,413.0 1129.0,397.0" fill="#ffb52e" />
+  <text x="1370" y="441.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#b7b5c9">Query result</text>
+  <rect x="80" y="710" width="580" height="230" rx="24" fill="#cfc0ff" stroke="#61dec5" stroke-width="3" />
+  <text x="370" y="769.73" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="33" font-weight="700" fill="#26193c">NOTIFICATION API</text>
+  <text x="370" y="819.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Internal FastAPI service</text>
+  <text x="370" y="854.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Verify short-lived service token</text>
+  <text x="370" y="889.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Read only the requested user's inbox</text>
+  <polyline points="810,490 810,610 370,610 370,710" fill="none" stroke="#61dec5" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="370,710 378.0,691.0 362.0,691.0" fill="#61dec5" />
+  <text x="565" y="555.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#61dec5">Signed internal HTTP</text>
+  <text x="565" y="584.38" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#61dec5">Subject = logged-in user</text>
+  <rect x="1690" y="710" width="550" height="230" rx="24" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <text x="1965" y="771.54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#26193c">PUBLISHER</text>
+  <text x="1965" y="824.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Separate Python process</text>
+  <text x="1965" y="859.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Poll + lock pending outbox events</text>
+  <text x="1965" y="894.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Mark published AFTER broker confirm</text>
+  <polyline points="2170,710 2170,570" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="2170,570 2162.0,589.0 2178.0,589.0" fill="#ffb52e" />
+  <text x="2100" y="623.82" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Poll / read</text>
+  <text x="2100" y="652.4200000000001" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Update published_at</text>
+  <circle cx="2170" cy="646" r="21" fill="#ffb52e" />
+  <text x="2170" y="649.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#26193c">2</text>
+  <rect x="850" y="725" width="640" height="210" rx="20" fill="#191c2a" stroke="#6f668f" stroke-width="2" />
+  <text x="1170" y="776.49" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#f4f1ff">OBSERVABILITY</text>
+  <text x="1170" y="816.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#b7b5c9">JSON logs + request IDs</text>
+  <text x="1170" y="849.98" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#b7b5c9">Prometheus / Grafana: metrics</text>
+  <text x="1170" y="883.33" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#b7b5c9">OpenTelemetry / Jaeger: traces</text>
+  <text x="1170" y="917.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#b7b5c9">Across API, publisher, worker and inbox service</text>
+  <rect x="1690" y="1110" width="550" height="230" rx="24" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <text x="1965" y="1172.54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#26193c">RABBITMQ</text>
+  <text x="1965" y="1225.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Durable event queue</text>
+  <text x="1965" y="1260.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Persistent messages</text>
+  <text x="1965" y="1295.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Publisher confirms + manual ACK</text>
+  <polyline points="1850,940 1850,1110" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="1850,1110 1858.0,1091.0 1842.0,1091.0" fill="#ffb52e" />
+  <text x="1882" y="1002.82" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Publish event</text>
+  <text x="1882" y="1031.42" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Wait for confirmation</text>
+  <circle cx="1850" cy="1028" r="21" fill="#ffb52e" />
+  <text x="1850" y="1031.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#26193c">3</text>
+  <rect x="870" y="1110" width="530" height="230" rx="24" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <text x="1135" y="1171.11" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="700" fill="#26193c">NOTIFICATION WORKER</text>
+  <text x="1135" y="1224.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Validate event + check event ID</text>
+  <text x="1135" y="1259.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Commit notification + receipt</text>
+  <text x="1135" y="1294.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Then ACK the message</text>
+  <polyline points="1690,1170 1400,1170" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="1400,1170 1419.0,1178.0 1419.0,1162.0" fill="#ffb52e" />
+  <text x="1545" y="1142.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#f4f1ff">Deliver event</text>
+  <circle cx="1545" cy="1170" r="21" fill="#ffb52e" />
+  <text x="1545" y="1173.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#26193c">4</text>
+  <polyline points="1400,1295 1690,1295" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="1690,1295 1671.0,1287.0 1671.0,1303.0" fill="#ffb52e" />
+  <text x="1545" y="1331.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">ACK after commit</text>
+  <path d="M 80 1119.0 V 1341.0 C 80 1379.6666666666667 660 1379.6666666666667 660 1341.0 V 1119.0" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <ellipse cx="370.0" cy="1119.0" rx="290.0" ry="29.0" fill="#cfc0ff" stroke="#ffb52e" stroke-width="3" />
+  <text x="370" y="1179.49" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#26193c">NOTIFICATION DATABASE</text>
+  <text x="370" y="1217.25" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="400" fill="#26193c">Separate PostgreSQL database</text>
+  <text x="370" y="1265.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#26193c">Notifications + event receipts</text>
+  <text x="370" y="1297.8300000000002" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#26193c">Saved together in ONE transaction</text>
+  <polyline points="870,1210 660,1210" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="660,1210 679.0,1218.0 679.0,1202.0" fill="#ffb52e" />
+  <text x="765" y="1146.82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">Save +</text>
+  <text x="765" y="1174.32" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#f4f1ff">deduplicate</text>
+  <circle cx="765" cy="1210" r="21" fill="#ffb52e" />
+  <text x="765" y="1213.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#26193c">5</text>
+  <polyline points="370,940 370,1090" fill="none" stroke="#61dec5" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="370,1090 378.0,1071.0 362.0,1071.0" fill="#61dec5" />
+  <text x="406" y="1004.82" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#61dec5">List inbox</text>
+  <text x="406" y="1033.42" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#61dec5">Mark as read</text>
+  <rect x="1690" y="1460" width="550" height="150" rx="20" fill="#35202b" stroke="#ff8e9a" stroke-width="3" />
+  <text x="1965" y="1507.49" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#ffd3d9">DEAD-LETTER QUEUE (DLQ)</text>
+  <text x="1965" y="1554.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#ffd3d9">Invalid events / exhausted retries</text>
+  <text x="1965" y="1584.5300000000002" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#ffd3d9">Operator inspection + replay</text>
+  <polyline points="1135,1340 1135,1535 1690,1535" fill="none" stroke="#ff8e9a" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="1690,1535 1671.0,1527.0 1671.0,1543.0" fill="#ff8e9a" />
+  <text x="1405" y="1508.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#ff8e9a">Invalid / retries exhausted</text>
+  <polyline points="2170,1460 2170,1340" fill="none" stroke="#ff8e9a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="10 9" />
+  <polygon points="2170,1340 2162.0,1359.0 2178.0,1359.0" fill="#ff8e9a" />
+  <text x="2140" y="1392.01" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="400" fill="#ff8e9a">Operator</text>
+  <text x="2140" y="1417.21" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="400" fill="#ff8e9a">replay</text>
+  <rect x="80" y="1440" width="790" height="165" rx="20" fill="#191c2a" stroke="#6f668f" stroke-width="2" />
+  <text x="110" y="1487.87" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="#f4f1ff">DELIVERY RULES</text>
+  <text x="110" y="1528.63" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#b7b5c9">Repeated event + same payload: skip duplicate inbox entry.</text>
+  <text x="110" y="1561.98" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#b7b5c9">Transient failure: up to 3 retry copies, then DLQ.</text>
+  <circle cx="1155" cy="535" r="21" fill="#ffb52e" />
+  <text x="1155" y="538.63" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#26193c">1</text>
+  <rect x="80" y="1660" width="2160" height="75" rx="16" fill="#191c2a" stroke="#49435f" stroke-width="2" />
+  <text x="1160" y="1699.44" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#b7b5c9">Support: Alembic migrations  |  Docker Compose  |  CI tests + restore drills  |  Optional HAProxy replicas</text>
+  <text x="1370" y="517" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="400" fill="#b7b5c9">Business change + outbox</text>
+  <text x="1370" y="546" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="400" fill="#b7b5c9">ONE commit before success</text>
+</svg>

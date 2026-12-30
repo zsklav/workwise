@@ -21,6 +21,7 @@ data/
 # Unrelated local challenge checkouts and interview notes
 /workindia-challenge/
 /docs/eyes-japan-interview-study-plan.html
+/docs/assets/interview-context-workwise-debatebot.txt
 
 # Frontend dependencies and build output
 node_modules/

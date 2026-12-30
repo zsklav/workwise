@@ -1,0 +1,9 @@
+flowchart LR
+    Client[Client / Swagger] --> API[FastAPI<br/>Validation, identity,<br/>permissions]
+    API --> Inbox[Internal inbox API]
+    Inbox --> Notifications[(Notification PostgreSQL)]
+    API --> Business[(Business PostgreSQL<br/>Users, companies, jobs,<br/>applications, outbox)]
+    Publisher[Publisher] -->|Poll pending outbox rows| Business
+    Publisher --> RabbitMQ[RabbitMQ]
+    RabbitMQ --> Worker[Notification worker]
+    Worker --> Notifications

@@ -25,6 +25,12 @@ outbox is a table in the business database, not a third database. The notificati
 database holds both inbox items and event receipts. Reference IDs in that
 database are not cross-database foreign keys.
 
+For a whiteboard walkthrough of this core hiring/notification path, use the
+[board diagram](assets/workwise-architecture-board.svg), its
+[editable Excalidraw source](assets/workwise-architecture-board.excalidraw), or the
+[full local-stack diagram](assets/workwise-architecture.svg). The external
+capture path is described separately below.
+
 The React/TypeScript UI is built by Vite and served as static assets at `/app/`
 by the same FastAPI process. It calls `/v1` on the same origin; the development
 server proxies those requests. No Node runtime or additional service is required
@@ -68,6 +74,15 @@ exhausted messages go to the DLQ for inspection/replay. Losing the single broker
 disk is outside the demonstrated process-recovery guarantee.
 
 ## Business relationships
+
+The [browser extension](extension.md) has a separate private import path:
+page metadata → isolated content script → local draft → explicit user Save →
+authenticated external tracker API. `external_applications.user_id` owns these
+records; company/role labels do not create or reference public employer entities.
+They are self-reported and never widen employer/admin access. They use the
+business PostgreSQL database, version checks and idempotent creates, but do not
+produce job/application notification events. Extension session tokens are not
+available to content scripts; the API does not fetch submitted job URLs.
 
 ```mermaid
 erDiagram

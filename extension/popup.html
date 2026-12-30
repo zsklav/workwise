@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Save to WorkWise</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span>W</span>workwise.</div>
+      <span class="label">APPLICATION CAPTURE</span>
+    </header>
+    <main>
+      <div id="feedback" role="status" hidden></div>
+      <details id="settings">
+        <summary>WorkWise connection</summary>
+        <form id="server-form">
+          <label
+            >Server origin<input
+              id="server"
+              type="url"
+              required
+              placeholder="http://127.0.0.1:8001" /></label
+          ><button class="secondary" type="submit">Use this server</button>
+        </form>
+        <p class="hint">
+          Choose your WorkWise API server. HTTPS is required outside localhost.
+          Changing servers disconnects this extension.
+        </p>
+      </details>
+      <section id="auth-panel">
+        <h2>Connect your tracker</h2>
+        <p>Sign in to save captures to your private WorkWise account.</p>
+        <form id="login-form">
+          <label
+            >Username<input
+              id="username"
+              required
+              maxlength="50"
+              autocomplete="username" /></label
+          ><label
+            >Password<input
+              id="password"
+              type="password"
+              required
+              maxlength="128"
+              autocomplete="current-password" /></label
+          ><button type="submit">Sign in</button>
+        </form>
+        <p class="hint">
+          Create your account in the WorkWise web app first. Passwords are never
+          stored by the extension.
+        </p>
+      </section>
+      <div id="account-panel" hidden>
+        <span id="account"></span
+        ><button id="disconnect" class="text-button" type="button">
+          Disconnect
+        </button>
+      </div>
+      <section>
+        <p class="eyebrow">WHILE YOU APPLY</p>
+        <h1>Keep track of your next move.</h1>
+        <p id="site-hint">
+          Capture a role before applying so its details survive the confirmation
+          page.
+        </p>
+        <div class="actions">
+          <button id="capture" type="button">Capture this page</button
+          ><button id="enable" class="secondary" type="button" hidden>
+            Enable on this site
+          </button>
+        </div>
+        <p class="hint" id="permission-hint">
+          Automatic detection is opt-in on supported Greenhouse and Lever sites.
+          Other pages use click-based capture; missing fields stay editable.
+        </p>
+      </section>
+      <section>
+        <div class="section-title">
+          <h2>Save to WorkWise</h2>
+          <button id="refresh" class="text-button" type="button">
+            Refresh drafts
+          </button>
+        </div>
+        <div id="empty">
+          <p>No capture yet.</p>
+          <p class="hint">
+            Open a job listing, then click Capture this page. On supported
+            sites, enable detection before you apply.
+          </p>
+        </div>
+        <div id="draft-panel" hidden>
+          <label>Recent capture<select id="drafts"></select></label>
+          <p id="evidence" class="evidence"></p>
+          <form id="save-form">
+            <div class="columns">
+              <label
+                >Company<input id="company" required maxlength="200" /></label
+              ><label>Role<input id="role" required maxlength="200" /></label>
+            </div>
+            <label
+              >Job URL<input
+                id="job_url"
+                type="url"
+                required
+                maxlength="2048" /></label
+            ><label
+              >Location <small>Optional</small
+              ><input id="location" maxlength="200"
+            /></label>
+            <div class="columns">
+              <label
+                >Status<select id="status">
+                  <option value="saved">Saved — not yet applied</option>
+                  <option value="applied">Applied — I submitted it</option>
+                  <option value="assessment">Assessment</option>
+                  <option value="interview">Interview</option>
+                  <option value="offer">Offer</option>
+                  <option value="rejected">Not selected</option>
+                  <option value="withdrawn">Withdrawn</option>
+                </select></label
+              ><label
+                >Applied on <small>If known</small
+                ><input id="applied_on" type="date"
+              /></label>
+            </div>
+            <label
+              >Notes <small>Optional</small
+              ><textarea
+                id="notes"
+                rows="3"
+                maxlength="4000"
+                placeholder="Contact details or your next step"
+              ></textarea></label
+            ><button id="save" type="submit">Save to WorkWise</button>
+          </form>
+          <div class="draft-footer">
+            <button id="discard" class="text-button" type="button">
+              Discard local draft</button
+            ><span id="sync-state"></span>
+          </div>
+        </div>
+      </section>
+      <a
+        id="tracker"
+        class="tracker-link"
+        href="http://127.0.0.1:8001/app/#external"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Open external applications tracker</a
+      >
+      <p class="hint footer-note">
+        Captures are user-reviewed records, not employer verification. Drafts
+        stay on this browser for up to 7 days; no form answers or resumes are
+        captured. Unsynced drafts require a manual retry.
+      </p>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

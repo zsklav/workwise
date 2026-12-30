@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Identity, Index, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Identity, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -170,4 +170,33 @@ class JobApplication(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
     job: Mapped[Job] = relationship(lazy="joined")
+    __mapper_args__ = {"version_id_col": version}
+
+
+class ExternalApplication(Base):
+    """Applicant-owned notes about off-platform roles, never employer-owned records."""
+    __tablename__ = "external_applications"
+    __table_args__ = (
+        UniqueConstraint("user_id", "identity", name="uq_external_user_identity"),
+        CheckConstraint("status IN ('saved','applied','assessment','interview','offer','rejected','withdrawn')", name="ck_external_status"),
+        CheckConstraint("source IN ('browser_capture','manual')", name="ck_external_source"),
+        CheckConstraint("version > 0", name="ck_external_version_positive"),
+        CheckConstraint("length(btrim(company)) > 0 AND length(btrim(role)) > 0", name="ck_external_labels"),
+        Index("ix_external_user_id_id", "user_id", "id"),
+    )
+    id: Mapped[int] = mapped_column(Integer, Identity(always=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", name="fk_external_user", ondelete="CASCADE"))
+    identity: Mapped[str] = mapped_column(String(64), nullable=False)
+    company: Mapped[str] = mapped_column(String(200), nullable=False)
+    role: Mapped[str] = mapped_column(String(200), nullable=False)
+    location: Mapped[str | None] = mapped_column(String(200))
+    job_url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    source: Mapped[str] = mapped_column(String(20), nullable=False)
+    submission_detected: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, server_default=text("'saved'"))
+    applied_on: Mapped[date | None] = mapped_column(Date)
+    notes: Mapped[str | None] = mapped_column(Text)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
     __mapper_args__ = {"version_id_col": version}

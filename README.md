@@ -16,16 +16,22 @@ without use. The full stack runs locally with Docker Compose.
 
 ## Highlights
 
+Read the [engineering case study](docs/engineering-case-study.md) for three
+failure scenarios, the decisions behind them, their evidence and the external
+capture milestone. [Email-based tracking](docs/system-design-roadmap.md#next-milestone-email-based-application-tracking)
+is the next planned product addition.
+
 | Area | What is built |
 |---|---|
 | API | Jobs, companies, applications, search with filters and sorting, `/v1` prefix, OpenAPI docs at `/docs` |
 | Web UI | Responsive job search, login/signup, application tracking, employer dashboard and inbox; real API calls, React and TypeScript |
+| External tracker | Applicant-private off-platform records, status/notes, versioned edits and deduplicated browser captures; [extension setup](docs/extension.md) |
 | Auth | Argon2 passwords, JWT access tokens, single-use refresh tokens, logout everywhere, password reset by email, roles (member, admin) |
 | Safe writes | Version checks on every update (409 on stale edits), idempotency keys for retried creates, soft delete with admin restore |
 | Data | Alembic migrations, separate runtime and migration database users, backup and restore drills |
 | Events | Transactional outbox, RabbitMQ publisher and worker, retries, dead-letter queue, replay, in-app inbox |
 | Operations | JSON logs, Prometheus metrics, Grafana dashboards, OpenTelemetry traces, retention tools, per-IP rate limit |
-| Quality | 503 backend tests including PostgreSQL integration, 9 frontend tests, ruff, dependency audit and coverage in CI, Docker smoke and failure demos |
+| Quality | 518 backend tests including PostgreSQL integration, 25 frontend/extension tests, ruff, dependency audit and coverage in CI, Docker smoke and failure demos |
 
 ## Quick start
 
@@ -537,7 +543,14 @@ Separate persistence cases use real commits, check independent connections,
 and remove only their uniquely marked test rows. Tests are designed for sequential
 execution, not parallel workers.
 
-Latest local checkpoint: **503 backend tests and 9 frontend tests passed** on
+Latest local checkpoint: **518 backend tests and 25 frontend/extension tests passed**
+for the extension-first MVP. The actual extension worker also saved a capture
+through a disposable real API; Chrome permission APIs were simulated. Browser
+checks covered the private tracker, status/notes edits, manual entry, filtering
+and account isolation. See [extension setup](docs/extension.md) and
+[the checkpoint and verification limits](docs/evidence/2026-12-30-extension.md).
+
+The earlier frontend checkpoint passed **503 backend tests and 9 frontend tests** on
 2026-12-22. The backend suite used an isolated PostgreSQL 17.6 cluster, which was
 stopped and removed. The React production build, npm audit, Docker packaging and
 browser applicant/employer/inbox flow were also checked; see the
@@ -591,6 +604,7 @@ Built as a learning project and a portfolio piece. What is not done:
 
 - **Live deployment is partial.** The Vercel demo runs only the API and database. Events, notifications, monitoring, resume storage and email need a host with a persistent disk and background workers.
 - **Email.** The SMTP sender is untested against a real server, and addresses are not verified.
+- **Email-based application tracking is planned next.** The extension and private external tracker are implemented; importing application confirmations and status updates from email is not implemented yet.
 - **Resumes.** PDF files are checked by format and size only, not scanned for malware.
 - **Frontend scope.** The UI covers the core applicant/employer flows. Resume upload, password reset, job editing/deletion and admin tools are still API/Swagger workflows. Sessions are kept in memory, so reloading requires signing in again.
 - **Not built:** MFA, off-host backup storage, and caching.
@@ -600,8 +614,25 @@ Further reading: [performance baseline](docs/performance.md), [security hardenin
 [backup and restore](docs/backup-restore.md), [multiple instances](docs/multiple-instances.md) and the
 [study guide](docs/study-guide.md).
 
-The [system design roadmap](docs/system-design-roadmap.md) ranks search relevance,
-shared resume storage and measured caching, with explicit acceptance checks.
+### Next milestone: email-based application tracking (planned)
+
+Reduce manual status updates by importing application confirmations and employer
+updates into the existing private external tracker:
+
+1. Start with user-selected `.eml` imports; add email forwarding and optional
+   Gmail/Outlook connections in later phases with explicit consent.
+2. Extract company, role, application reference and suggested status; match them
+   to existing records and deduplicate repeated emails. Keep different roles at
+   the same company separate.
+3. Show the source and proposed change for review. Ambiguous matches and older
+   messages must not silently overwrite an application's current status.
+4. Add follow-up reminders and user-reviewed drafts; sending a follow-up requires
+   the user's action.
+
+This is a roadmap, not a current email integration. The
+[system design roadmap](docs/system-design-roadmap.md) describes matching,
+privacy and acceptance checks, followed by search relevance, shared resume
+storage and measured caching.
 
 ## Engineering notes
 

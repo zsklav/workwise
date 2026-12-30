@@ -9,6 +9,7 @@ Run the commands below from the repository root with the virtual environment act
 | Directory | Responsibility |
 |---|---|
 | `web/` | React/TypeScript UI, locked npm dependencies, frontend tests and Vite build. |
+| `extension/` | Buildless Manifest V3 capture extension, popup, worker, parser and fictional demo pages. |
 | `workwise/api/frontend.py` | Optional `/app/` static mount; missing builds leave an API-only install. |
 | `workwise/api/main.py` | Assemble the public FastAPI app, middleware, error handler and routers. |
 | `workwise/api/routes/` | Auth, companies, jobs, private applications, notification gateway and operational endpoints. |
