@@ -127,8 +127,10 @@ firing/resolving, and safe retention on synthetic rows. See [monitoring and
 retention](monitoring-retention.md) for ports, credentials and operator commands.
 
 `.github/workflows/ci.yml` runs on pushes/PRs to main and manual dispatch,
-with read-only repository permission and a timeout on each job. It has two jobs:
+with read-only repository permission and a timeout on each job. It has three jobs:
 
+- **frontend:** install locked npm dependencies, audit them, check extension
+  syntax, run the UI/extension tests and build the TypeScript/Vite production UI.
 - **tests:** bootstrap fresh PostgreSQL roles/databases, apply all migrations
   and grants, run dependency/schema and runtime version-table access checks,
   then the full Pytest suite. CI-only

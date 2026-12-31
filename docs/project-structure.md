@@ -4,6 +4,23 @@ Application code lives in the `workwise` package. Configuration, migrations,
 Docker files, operator scripts, tests and documentation have separate locations.
 Run the commands below from the repository root with the virtual environment active.
 
+[Documentation index](README.md) · [Local setup](local-setup.md) · [Architecture](architecture.md)
+
+## Read the code in this order
+
+| Step | Follow this path | What to understand |
+|---|---|---|
+| 1. One API request | [API assembly](../workwise/api/main.py) → [job routes](../workwise/api/routes/jobs.py) → [schemas](../workwise/api/schemas.py) → [session](../workwise/db/session.py) and [models](../workwise/db/models.py) | Validation, request-scoped sessions, relationships and commit boundaries. |
+| 2. Permissions and conflicting edits | [Security dependencies](../workwise/core/security.py) → [company routes](../workwise/api/routes/companies.py) → [concurrency helpers](../workwise/api/concurrency.py) | Which user may write and how a stale revision becomes 409. |
+| 3. Browser workflow | [Web bootstrap](../web/src/main.tsx) → [App](../web/src/App.tsx) → [API client](../web/src/api.ts) → [job screens](../web/src/Jobs.tsx) and [dashboards](../web/src/Dashboards.tsx) | Navigation, forms, refresh/retry behavior and the server's authority. |
+| 4. External capture | [Popup](../extension/popup.js) → [background worker](../extension/background.js) → [extractor](../extension/capture.js) / [content observer](../extension/content.js) → [external routes](../workwise/api/routes/external.py) → [tracker UI](../web/src/ExternalTracker.tsx) | Metadata capture, confirmation correlation, reviewed Save and private storage. |
+| 5. Delayed notifications | [Job/application routes](../workwise/api/routes/applications.py) → [event contracts](../workwise/messaging/events.py) → [publisher](../workwise/messaging/publisher.py) → [worker](../workwise/messaging/worker.py) → [inbox storage](../workwise/notifications/store.py) | Atomic outbox writes, publish/ACK boundaries and deduplicated effects. |
+| 6. Verify the behavior | [Backend fixtures](../tests/conftest.py), [concurrency tests](../tests/api/test_concurrency.py), [external tests](../tests/api/test_external.py), [extension tests](../web/src/extension.test.js) and [CI](../.github/workflows/ci.yml) | Test isolation, privacy, retries, failures and verification limits. |
+
+For a concept-first explanation before reading implementation details, use the
+[study guide](study-guide.md). For screen-by-screen frontend files, use the
+[web directory guide](../web/README.md).
+
 ## Where code belongs
 
 | Directory | Responsibility |
@@ -12,11 +29,11 @@ Run the commands below from the repository root with the virtual environment act
 | `extension/` | Buildless Manifest V3 capture extension, popup, worker, parser and fictional demo pages. |
 | `workwise/api/frontend.py` | Optional `/app/` static mount; missing builds leave an API-only install. |
 | `workwise/api/main.py` | Assemble the public FastAPI app, middleware, error handler and routers. |
-| `workwise/api/routes/` | Auth, companies, jobs, private applications, notification gateway and operational endpoints. |
+| `workwise/api/routes/` | Auth, companies, jobs, internal/external applications, resumes, notification gateway and operational endpoints. |
 | `workwise/api/idempotency.py` | Actor/operation/key reservation and original response replay in the business transaction. |
 | `workwise/api/dependencies.py` | Shared request-scoped database session dependency. |
 | `workwise/api/concurrency.py` | Revision validation and atomic ORM conflict translation. |
-| `workwise/api/schemas.py` | Public request/response validation models. |
+| `workwise/api/schemas.py` | Shared public request/response models; the external tracker keeps its small schemas in `routes/external.py`. |
 | `workwise/core/` | Settings, repository paths, authentication helpers, logs/metrics and tracing. |
 | `workwise/core/auth_sessions.py`, `auth_limits.py` | Refresh rotation/account revocation and PostgreSQL-backed authentication limits. |
 | `workwise/db/` | Jobs database engine/session setup and ORM models. |
@@ -26,6 +43,7 @@ Run the commands below from the repository root with the virtual environment act
 | `workwise/operations/` | Service scrape authentication/aggregates and bounded retention CLI. |
 | `scripts/database/` | Privileged jobs/notification migration runners, runtime grants, snapshot backups and isolated restore drills. |
 | `scripts/docker/` | Generate or extend ignored Docker configuration without exposing secrets. |
+| `scripts/deploy/` | Deployment checks, fictional demo seeding and allowlisted extension packaging. |
 | `scripts/smoke/` | Executable API, failure-recovery and inbox/tracing demos for disposable stacks. |
 | `scripts/performance/` | Isolated fixture lifecycle, pooled HTTP workloads, report generation and temporary-table query-plan comparisons. |
 | `tests/` | `api`, `db`, `messaging`, `notifications`, `observability`, `cli` test groups; shared root fixtures. |
@@ -34,6 +52,10 @@ Run the commands below from the repository root with the virtual environment act
 | `docker/monitoring/` | Prometheus scrape/alert configuration, rule tests and provisioned Grafana dashboard. |
 | `docker/gateway/` | HAProxy readiness routing for the optional multiple-instance profile. |
 | `docs/` | Design explanations, setup, guarantees and operational instructions. |
+
+Backend tests are grouped by responsibility under `tests/`. UI and extension
+tests live in `web/src/` and run together through Vitest; the extension's runtime
+folder contains only its buildless source and fictional fixture pages.
 
 Jobs and inbox storage remain separate. The inbox's storage module now belongs
 to `workwise/notifications/store.py`; the worker imports it explicitly. Shared
@@ -58,6 +80,10 @@ Use absolute `workwise.*` imports to make these boundaries visible.
 | Restore verification copies | `python -m scripts.database.backup drill backups/<checkpoint>` |
 | Multiple-instance demo | `python -m scripts.smoke.scale --allow-service-interruption` |
 | Full test suite | `python -m pytest -q --tb=short` |
+| UI/extension tests | `npm --prefix web test` (after `npm --prefix web ci`) |
+| UI production build | `npm --prefix web run build` |
+| Extension archive | `python -m scripts.deploy.package_extension` |
+| Fictional capture pages | `python -m http.server 8766 --bind 127.0.0.1 --directory extension/fixtures` |
 | Native k6 fixture load | `python -m scripts.performance.run --engine k6` |
 | Temporary-table SQL benchmark | `python -m scripts.performance.query_plan` |
 
@@ -83,6 +109,18 @@ Compose configuration remain at the root. `workwise/core/paths.py` locates that
 root consistently on Windows and inside the Docker image. Scripts run as modules,
 without editing `sys.path`. `pytest.ini` points discovery to grouped tests.
 
-This reorganization does not add a database revision or change API contracts.
-Alembic history stays in place; its imports reference the packaged models/settings.
-The public OpenAPI document was compared before/after the route split and is identical.
+Alembic history stays in `migrations/versions/`; do not rename existing revision
+IDs or move applied revisions to make numbering prettier. Notification storage
+has a separate migration runner in `workwise/notifications/`.
+
+## Keep generated and local files separate
+
+- Commit source, migrations, configuration examples, focused guides and selected
+  sanitized evidence. The [documentation index](README.md) groups guides by task.
+- Keep credentials in ignored `.env` / `.env.docker`, never in source or examples.
+- `.venv/`, `node_modules/`, `web/dist/`, Python/tool caches and coverage output
+  are local dependencies/build artifacts.
+- `performance-results/`, `backups/`, `backup-reports/` and `data/` hold generated
+  reports, archives or private uploads. They are ignored; do not treat them as code.
+- Keep root deployment/tool configuration at the root where Docker, Alembic,
+  Pytest and hosting tools expect it. `main.py` keeps the older Uvicorn entry point working.

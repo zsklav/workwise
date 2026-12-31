@@ -115,7 +115,7 @@ test suite passed against the migrated test database.
 
 Runtime `SELECT, INSERT` permissions on companies were granted separately
 from the migration. The migration contains no environment-specific role names;
-fresh installations must apply the grants documented in the README. An insert
+fresh installations now use the [migration/grant runner](local-setup.md#fresh-postgresql-databases). An insert
 and read using the runtime role were verified in a transaction and rolled back.
 No temporary company row was retained. The company-table-dropping downgrade
 has not been executed.
@@ -155,7 +155,8 @@ The company PUT/PATCH/DELETE checkpoint required no schema changes: revision
 0004 already supplies the unique-name and restricted-delete constraints.
 On 2026-10-21, UPDATE and DELETE on `public.companies` were granted to the
 runtime role separately from Alembic. Existing SELECT/INSERT permissions remain.
-Fresh installations should use the complete company CRUD grant in the README.
+Fresh installations should use `python -m scripts.database.migrate`, which
+applies the complete current runtime grants; see [local setup](local-setup.md).
 The application still has no schema-management privileges.
 
 ## Users and ownership: revision 0005

@@ -1,1 +1,17 @@
-Generic single-database configuration.
+WorkWise business-database Alembic history.
+
+Apply upgrades and the complete runtime grants from the repository root:
+    python -m scripts.database.migrate
+
+Inspect the current revision with:
+    python -m alembic current
+
+Keep existing revision IDs, filenames and dependency order intact. The historical
+description revision has a generated ID; it is part of the migration chain and
+must not be renamed for cosmetic numbering.
+
+Notification storage has its own schema runner:
+    python -m scripts.database.migrate_notifications
+
+Setup: ../docs/local-setup.md
+History and baseline adoption: ../docs/migrations.md

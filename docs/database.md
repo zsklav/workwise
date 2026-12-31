@@ -1,5 +1,10 @@
 # PostgreSQL CRUD checkpoint
 
+These notes explain the earlier CRUD implementation and its migration history.
+For the current complete endpoint map, including hiring applications, resumes
+and external tracking, read the [API reference](api.md). For setup and current
+runtime permissions, use [local setup](local-setup.md).
+
 ## Request flow
 
 1. FastAPI validates create bodies with `JobCreate`, PUT with `JobReplace`, and PATCH with
@@ -14,8 +19,8 @@
 
 The shared engine manages a connection pool. `SessionLocal` creates independent
 request sessions. An uncommitted transaction is rolled back when its session
-is closed. Unexpected database failures propagate as server errors; recovery,
-timeouts beyond connection establishment, and error logging need later work.
+is closed. Unexpected database failures return generic server errors with a
+request ID; see the current [logging and error behavior](observability.md).
 
 ## Contracts
 
