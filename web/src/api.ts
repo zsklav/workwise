@@ -68,7 +68,13 @@ export async function api<T>(
   let usedToken: string | undefined;
   const send = () => {
     const headers = new Headers(init.headers);
-    if (init.body && !(init.body instanceof URLSearchParams))
+    if (
+      init.body &&
+      !(init.body instanceof URLSearchParams) &&
+      !(init.body instanceof FormData) &&
+      !(init.body instanceof Blob) &&
+      !headers.has("Content-Type")
+    )
       headers.set("Content-Type", "application/json");
     usedToken = authenticated ? tokens?.access_token : undefined;
     if (usedToken) headers.set("Authorization", `Bearer ${usedToken}`);

@@ -8,11 +8,11 @@ From the project root with the virtual environment active:
 python -m pytest -v
 ```
 
-The current suite has 518 cases covering cursor pagination, idempotent creation, applications, private external tracking, private dashboard summaries, static frontend routing, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
+The current suite has 550 cases covering selected-email parsing/review, cursor pagination, idempotent creation, applications, private external tracking, private dashboard summaries, static frontend routing, backup safety, session security, rate limits, performance tools, retention, monitoring, concurrent edits, inbox delivery, tracing, messaging, observability, readiness, auth, job, and company APIs backed by
 PostgreSQL, database constraints, migrations, transaction isolation, and independent-connection
 job/company persistence. All job and company endpoints use PostgreSQL.
 
-The frontend and extension have 25 Vitest/Testing Library tests. From `web/`, run `npm ci`,
+The frontend and extension have 33 Vitest/Testing Library tests. From `web/`, run `npm ci`,
 `npm test` and `npm run build`. They check form login, memory-only sessions,
 concurrent token refresh, revocation, safe retries, cursor resets, employer
 conflict recovery and an unavailable inbox service. Fetch is mocked in these
@@ -251,6 +251,15 @@ responses. Docker smoke tests verify real HTTP request IDs and 401/403 metrics
 access. See [observability semantics](observability.md).
 
 ## Recorded result
+
+The selected-email MVP passed **550 backend tests** against a separate PostgreSQL
+cluster and **33 frontend/extension tests**. New cases cover bounded MIME parsing,
+quoted/hidden/attachment content, role ambiguity, confirmed-thread matching,
+owner isolation (including admins), unchanged-before-confirm behavior, stale
+reviews, late/undated messages, retry snapshots, concurrent import/confirmation,
+transaction rollback and schema preservation. UI checks also cover binary upload
+through token refresh, manual match/status selection, fresh review after 409 and
+escaped email previews. See [email tracking](email-tracking.md).
 
 On 2026-10-21, `python -m pytest -q -x --tb=short` completed with **219 passed**
 against local PostgreSQL, including auth and job/company CRUD. The command was run

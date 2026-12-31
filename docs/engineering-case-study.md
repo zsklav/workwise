@@ -63,7 +63,7 @@ none. This audit table is not event sourcing: application rows remain authoritat
 | Usable hiring demo | Applicant submits; owner reviews; status/inbox reflect the result | Implemented and browser-verified locally |
 | Failure evidence | Reproducible outage, restart, duplicate and conflict demonstrations | Implemented; published local checkpoint in repository |
 | External capture and private tracking | Capture before confirmation, review before Save, deduplicated retries and applicant-private records | Local MVP implemented; [verification boundaries](evidence/2026-12-30-extension.md) |
-| Email-based tracking | Selected emails produce reviewed, deduplicated suggestions for private external records | Planned next; [processing flow and acceptance checks](system-design-roadmap.md#next-milestone-email-based-application-tracking) |
+| Selected-email tracking | Selected .eml imports match existing private external records and update status only after review | Local MVP implemented; [flow, guarantees and limits](email-tracking.md) |
 | Audit timeline | Atomic history, authorization and concurrency acceptance checks above pass | Proposed additional feature |
 | Ranked search | Fixed relevance cases plus SQL/HTTP comparison; cursor contract handles rank order | Proposed; [design considerations](system-design-roadmap.md) |
 | Persistent full-stack demo | HTTPS, real background delivery, secrets, restore procedure and documented operating cost | Pending; current public deployment is reduced |

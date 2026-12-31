@@ -7,7 +7,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 
 from workwise.api.routes import (applications, auth, companies, jobs, notifications, operations,
-                                 password_reset, resumes, external)
+                                 password_reset, resumes, external, email_imports)
 from workwise.api.dependencies import DbSession
 from workwise.api.frontend import mount_frontend
 from workwise.core.auth_limits import throttle
@@ -39,7 +39,7 @@ app.add_middleware(SecurityHeadersMiddleware)
 # remain as hidden aliases so existing clients keep working.
 app.include_router(operations.router)
 for router in (companies.router, auth.router, password_reset.router, resumes.router, notifications.router,
-               jobs.router, applications.router, external.router):
+               jobs.router, applications.router, external.router, email_imports.router):
     app.include_router(router, prefix="/v1")
     app.include_router(router, include_in_schema=False)
 
@@ -48,7 +48,7 @@ mount_frontend(app)
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, error: RequestValidationError):
-    if ("auth" in request.url.path.split("/")[:3] or {"applications", "external-applications"}.intersection(request.url.path.split("/"))
+    if ("auth" in request.url.path.split("/")[:3] or {"applications", "external-applications", "email-imports"}.intersection(request.url.path.split("/"))
             or any("idempotency-key" in item["loc"] for item in error.errors())):
         # Validation errors can otherwise echo raw credentials in their input.
         errors = [{key: value for key, value in item.items() if key not in {"input", "ctx"}}

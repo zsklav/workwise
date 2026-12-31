@@ -1,0 +1,18 @@
+From: Fictional Northwind Labs <careers@northwind.example.test>
+To: applicant@example.test
+Subject: Application received - Backend Intern
+Date: Tue, 29 Dec 2026 10:00:00 +0000
+Message-ID: <workwise-fictional-application-001@northwind.example.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+LOCAL DEMO ONLY - this is a fictional email, not a real employer response.
+
+Company: Fictional Northwind Labs
+Role: Backend Intern
+Application reference: NW-DEMO-001
+Job URL: http://127.0.0.1:8766/greenhouse.html
+
+Thank you for applying. Your application has been received.
+We will contact you if there is an update.

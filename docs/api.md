@@ -52,6 +52,11 @@ permission on both its current company and destination company.
 | GET / POST | `/v1/external-applications` | List your private tracked roles or create one; optional `Idempotency-Key` on create | 200 / 201 |
 | GET / PUT | `/v1/external-applications/{id}` | Read or replace your tracked role; PUT requires current `version` | 200 |
 | DELETE | `/v1/external-applications/{id}?version=N` | Permanently remove your tracker record; does not withdraw the employer application | 204 |
+| POST / GET | `/v1/email-imports` | Import raw `.eml` bytes or list your private review receipts | 201 or duplicate 200 / 200 |
+| GET | `/v1/email-imports/{id}` | Preview and match your existing external roles; optional `search` | 200 |
+| POST | `/v1/email-imports/{id}/confirm` | Confirm target/status using import and application versions | 200 |
+| POST | `/v1/email-imports/{id}/dismiss` | Dismiss a pending suggestion using its version | 200 |
+| DELETE | `/v1/email-imports/{id}?version=N` | Delete an imported preview/review receipt without undoing application state | 204 |
 
 Every `/v1` path also answers without the prefix. Over the rate limit the API returns `429` with `Retry-After`.
 
@@ -73,6 +78,7 @@ so this is a replacement, not PATCH. Normalized company/role/canonical URL
 identity prevents duplicates for the same owner. Stale edits/deletes and
 duplicate roles return 409. The server never fetches the supplied job URL.
 See [capture, retry and privacy details](extension.md).
+Selected emails use a separate [import/review contract](email-tracking.md#api-and-implementation).
 
 ## Example requests
 

@@ -11,6 +11,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { api, ApiError, message, query, requestKey } from "./api";
+import EmailImports from "./EmailImports";
+import { externalStatuses, type ExternalApplication } from "./external";
 import {
   CompanyMark,
   date,
@@ -20,31 +22,6 @@ import {
   Modal,
   useResource,
 } from "./ui";
-
-export const externalStatuses = {
-  saved: "Saved",
-  applied: "Applied",
-  assessment: "Assessment",
-  interview: "Interview",
-  offer: "Offer",
-  rejected: "Not selected",
-  withdrawn: "Withdrawn",
-};
-export interface ExternalApplication {
-  id: number;
-  version: number;
-  company: string;
-  role: string;
-  location: string | null;
-  job_url: string;
-  source: "browser_capture" | "manual";
-  submission_detected: boolean;
-  status: keyof typeof externalStatuses;
-  applied_on: string | null;
-  notes: string | null;
-  created_at: string;
-  updated_at: string;
-}
 
 export function ApplicationTabs({ external = false }: { external?: boolean }) {
   return (
@@ -256,6 +233,14 @@ export default function ExternalTracker() {
           </p>
         </div>
       </div>
+      <EmailImports
+        onConfirmed={() => {
+          setStatus("");
+          setOffset(0);
+          setNotice("Email review saved. Your tracker is updated.");
+          result.refresh();
+        }}
+      />
       <div className="dashboard-toolbar">
         <h3>
           Your tracked roles{" "}

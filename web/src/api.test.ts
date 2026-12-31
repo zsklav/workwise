@@ -86,6 +86,44 @@ test("a refresh response cannot restore a session after local sign out", async (
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
 
+test("binary email bodies and their explicit content type survive authentication refresh", async () => {
+  setSession(session);
+  const file = new File(
+    ["From: a@example.test\nSubject: Test\n\nBody"],
+    "mail.eml",
+    { type: "message/rfc822" },
+  );
+  const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.endsWith("/refresh"))
+      return json({ ...session, access_token: "new" });
+    return new Headers(init?.headers).get("Authorization") === "Bearer new"
+      ? json({ id: 1 })
+      : json({}, 401);
+  });
+  vi.stubGlobal("fetch", fetcher);
+  await expect(
+    api(
+      "/email-imports",
+      {
+        method: "POST",
+        body: file,
+        headers: { "Content-Type": "message/rfc822" },
+      },
+      true,
+    ),
+  ).resolves.toEqual({ id: 1 });
+  const uploads = fetcher.mock.calls.filter(([url]) =>
+    url.endsWith("/email-imports"),
+  );
+  expect(uploads).toHaveLength(2);
+  for (const [, init] of uploads) {
+    expect(init?.body).toBe(file);
+    expect(new Headers(init?.headers).get("Content-Type")).toBe(
+      "message/rfc822",
+    );
+  }
+});
+
 test("public reads do not send bearer credentials and validation errors omit input values", async () => {
   setSession(session);
   const fetcher = vi.fn(async (_url: string, _init?: RequestInit) =>

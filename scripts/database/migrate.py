@@ -10,6 +10,7 @@ from workwise.core.config import MigrationSettings
 from workwise.core.paths import ROOT_DIR
 
 GRANTS = (
+    "SELECT, INSERT, UPDATE, DELETE ON TABLE public.email_imports",
     "SELECT, INSERT, UPDATE, DELETE ON TABLE public.external_applications",
     "SELECT, INSERT, UPDATE, DELETE ON TABLE public.jobs, public.companies",
     "SELECT, INSERT ON TABLE public.users",

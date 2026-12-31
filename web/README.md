@@ -21,6 +21,8 @@ Open <http://127.0.0.1:5173/app/>. Vite proxies `/v1` to the API; set
 | `src/Jobs.tsx` | Public job search, detail and application submission. |
 | `src/Dashboards.tsx` | WorkWise applications, employer workflows and notification inbox. |
 | `src/ExternalTracker.tsx` | Private off-platform applications, status/notes and versioned edits. |
+| `src/EmailImports.tsx` | Selected-email upload, match selection, explicit review and import history. |
+| `src/external.ts` | Shared external-application types and status labels. |
 | `src/ui.tsx`, `src/styles.css` | Shared UI helpers, theme and responsive layout. |
 | `src/*.test.*` | API-client, UI-workflow, external-tracker and extension-module tests. |
 

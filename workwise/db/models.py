@@ -196,7 +196,47 @@ class ExternalApplication(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default=text("'saved'"))
     applied_on: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
+    last_email_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
+    __mapper_args__ = {"version_id_col": version}
+
+
+class EmailImport(Base):
+    """Private receipt, bounded preview and immutable-on-confirmation review evidence."""
+    __tablename__ = "email_imports"
+    __table_args__ = (
+        UniqueConstraint("user_id", "fingerprint", name="uq_email_import_owner_fingerprint"),
+        CheckConstraint("state IN ('pending','confirmed','dismissed')", name="ck_email_import_state"),
+        CheckConstraint("version > 0", name="ck_email_import_version_positive"),
+        CheckConstraint("suggested_status IS NULL OR suggested_status IN ('saved','applied','assessment','interview','offer','rejected','withdrawn')", name="ck_email_import_suggested_status"),
+        CheckConstraint("length(preview) <= 6000", name="ck_email_import_preview_length"),
+        Index("ix_email_import_owner_id", "user_id", "id"),
+        Index("ix_email_import_owner_message", "user_id", "message_key"),
+    )
+    id: Mapped[int] = mapped_column(Integer, Identity(always=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", name="fk_email_import_user", ondelete="CASCADE"))
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    subject: Mapped[str] = mapped_column(String(500), nullable=False)
+    sender: Mapped[str] = mapped_column(String(320), nullable=False)
+    message_key: Mapped[str | None] = mapped_column(String(64))
+    thread_keys: Mapped[list] = mapped_column(JSONB, nullable=False)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    preview: Mapped[str] = mapped_column(Text, nullable=False)
+    extracted_company: Mapped[str | None] = mapped_column(String(200))
+    extracted_role: Mapped[str | None] = mapped_column(String(200))
+    application_reference: Mapped[str | None] = mapped_column(String(120))
+    job_urls: Mapped[list] = mapped_column(JSONB, nullable=False)
+    suggested_status: Mapped[str | None] = mapped_column(String(20))
+    warnings: Mapped[list] = mapped_column(JSONB, nullable=False)
+    state: Mapped[str] = mapped_column(String(20), nullable=False, server_default=text("'pending'"))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    application_id: Mapped[int | None] = mapped_column(ForeignKey("external_applications.id", name="fk_email_import_application", ondelete="SET NULL"))
+    before_status: Mapped[str | None] = mapped_column(String(20))
+    confirmed_status: Mapped[str | None] = mapped_column(String(20))
+    application_version: Mapped[int | None] = mapped_column(Integer)
+    confirmed_request: Mapped[dict | None] = mapped_column(JSONB)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("now()"))
     __mapper_args__ = {"version_id_col": version}

@@ -139,13 +139,13 @@ does not delete a server record. Deleting a tracker record requires confirmation
 and its current version; it does not withdraw an application from an employer.
 
 External statuses are manually maintained after capture: Saved, Applied,
-Assessment, Interview, Offer, Not selected, Withdrawn. There is no email sync,
+Assessment, Interview, Offer, Not selected, Withdrawn. There is no mailbox sync,
 automatic follow-up sending or inferred phone-call status in this MVP. Private
 external writes do not create public companies/jobs or notification events.
 
-Email-based tracking is the next planned addition to this same tracker. See the
-[email import roadmap](system-design-roadmap.md#next-milestone-email-based-application-tracking)
-for selected-message import, review, matching and duplicate-handling boundaries.
+The web tracker now also supports selected [.eml import and reviewed updates](email-tracking.md).
+This is separate from the extension and does not require mailbox access.
+Forwarding/mailbox connections remain [planned work](system-design-roadmap.md#next-milestone-email-based-application-tracking).
 
 ## Verification and implementation references
 

@@ -24,6 +24,7 @@ See [deployment scope](docs/deploy-vercel-supabase.md) for the reduced demo's li
 | Find and apply | Search/filter jobs, create an account and submit an application. |
 | Manage hiring | Create companies/jobs, review candidates and update application status. |
 | Track external roles | Capture a job in the extension, review before saving, or add it manually; maintain private status, dates and notes. |
+| Review email updates | Import a selected `.eml`, match an existing external role, then confirm a status update with version checks. |
 | Read updates | View the authenticated notification inbox after hiring changes. |
 | Handle conflicting writes | Version checks reject stale edits; idempotency keys make supported create retries safe. |
 
@@ -55,6 +56,7 @@ credentials. Compose builds the UI, applies migrations/grants and starts service
 Create an account in the UI. To try the complete hiring flow, use one account to
 create a company/job and another to apply, then review as the company owner.
 For browser capture, follow the [extension's fictional demo](docs/extension.md#safe-local-demo).
+For selected-email updates, follow the [.eml import and review demo](docs/email-tracking.md#try-it-locally).
 
 Stop with `docker compose --env-file .env.docker down` to retain stored data.
 [Local setup](docs/local-setup.md) covers native Python/PostgreSQL, administrator
@@ -124,11 +126,11 @@ The UI uses `web/package-lock.json`. See [frontend decisions](docs/frontend.md),
 
 ## Verification and measured results
 
-The latest local checkpoint passed **518 backend tests and 25 frontend/extension
+The latest local checkpoint passed **550 backend tests and 33 frontend/extension
 tests**, plus the production UI build and lint checks. Backend tests use a
 dedicated PostgreSQL test database. Extension tests simulate Chrome APIs;
 installed-extension checks and live ATS compatibility are separate manual checks.
-See [the checkpoint and boundaries](docs/evidence/2026-12-30-extension.md).
+See [the email MVP checkpoint and boundaries](docs/evidence/2026-12-31-email-tracking.md).
 
 With Python dependencies and the dedicated test database configured:
 
@@ -161,18 +163,19 @@ higher tail latency. See [performance methods and limits](docs/performance.md).
 - The public deployment is reduced; the full local stack is not a production HA deployment.
 - Web sessions live in memory, so a page reload requires login; the extension has
   a separate login. Resume upload, password reset and admin tools remain API workflows.
-- External captures depend on page markup and user review. They do not verify an
-  employer's decision or automatically track calls and emails.
+- External captures depend on page markup and user review. Selected `.eml`
+  imports suggest status updates for review; they do not verify employer decisions
+  or automatically read a mailbox or track calls.
 - Resume files use local storage with format/size checks; malware scanning and
   shared object storage are pending. The SMTP sender has not been verified with
   a real server, and addresses are not verified.
 - Deep offsets still scan earlier rows. The public job feed offers ID cursors;
   other listings/sorts have different pagination costs. MFA and caching are pending.
 
-**Planned next: email-based application tracking.** Start with selected `.eml`
-imports, match confirmations/updates to private external records, deduplicate
-messages and preview changes before acceptance. Follow-up reminders/drafts and
-optional forwarding/mailbox connections come later. This is not implemented yet.
+**Email tracking MVP:** selected `.eml` import, matching to existing private
+records, explicit confirmation and review receipts are implemented locally.
+**Planned next:** follow-up reminders/drafts and opt-in forwarding/mailbox
+connections, with consent, retention and reconciliation rules.
 Read the [roadmap and acceptance checks](docs/system-design-roadmap.md#next-milestone-email-based-application-tracking).
 
 For topic-by-topic guides, operational commands and historical evidence, use the

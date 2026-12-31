@@ -8,12 +8,17 @@ The UI preserves the forest-green palette and DM Sans/Manrope typography while
 using task-focused dashboard headings, readable notification titles, page-scoped
 counts, removable filter chips and single-column cards on small phones. Unknown
 notification messages are displayed unchanged; formatting a known message adds
-no per-item API lookups. Current validation includes 25 frontend/extension tests.
+no per-item API lookups. Current validation includes 33 frontend/extension tests.
 
 **My applications → External tracker** is a separate applicant-private view for
 off-platform roles. It supports manual entries, browser captures, status/notes
 updates, filtering and version-checked edits/removal. Captures are user-reviewed
 records, not employer verification. See [extension setup](extension.md).
+
+**Updates from your inbox** imports selected `.eml` files into a private review
+queue. It previews plain text, explains candidate matches and requires target,
+status and an acknowledgement before confirming. Older email updates and stale
+previews have explicit recovery paths. See [email tracking](email-tracking.md).
 
 ## Run it
 

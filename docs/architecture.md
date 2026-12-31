@@ -7,6 +7,12 @@ a separate database, delivered through an outbox and RabbitMQ.
 
 ## Processes and data ownership
 
+Selected `.eml` imports and review receipts live in the business database alongside
+private external applications. The HTTP service parses a bounded file and creates
+a pending receipt; only explicit confirmation updates a tracker record and its
+receipt in one version-checked transaction. These updates do not publish internal
+hiring events. See [the email-review flow](email-tracking.md#processing-and-matching).
+
 ```mermaid
 flowchart LR
     Client[React UI / Swagger] --> API[FastAPI: validation, identity, permissions]

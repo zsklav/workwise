@@ -3,12 +3,12 @@
 The existing project already demonstrates transactions, optimistic concurrency,
 idempotency, asynchronous delivery, retries/DLQ, independent notification storage,
 load experiments, backups and observability. More services alone would not show
-better engineering. Add one measured improvement at a time. Everything below is
-proposed, not an implemented feature or a resume claim.
+better engineering. Add one measured improvement at a time. The selected-email
+MVP is implemented; the additions in the table below remain proposals.
 
 | Order | Addition | Problem it addresses | Evidence needed before claiming it |
 |---|---|---|---|
-| 1 | Email-based application tracking | External applications currently need manual status updates after browser capture | Consent, owner isolation, repeat-import deduplication, distinct-role matching, review of uncertain results and out-of-order update checks |
+| 1 | Forwarding/mailbox access and follow-up reminders | Selected .eml files require the user to import individual updates | Consent/revocation, verified forwarding destinations, bounded ingestion, reconciliation, retention and user-reviewed follow-up flows |
 | 2 | PostgreSQL full-text search with a GIN index and explicit ranking | Current substring search does not rank by relevance | Fixed query/relevance examples, EXPLAIN ANALYZE and repeated before/after latency on the same dataset |
 | 3 | Private object storage for resumes | Local files are not shared between API hosts and may disappear on redeploy | Two independent API containers can upload/read the same object; authorization, size/type validation, expired-link and orphan-cleanup tests |
 | 4 | Cache frequently read public data, only if profiling justifies it | Repeated identical public reads may spend unnecessary DB work | Hit ratio, database query counts and p50/p95 before/after; bounded staleness, invalidation, stampede and cache-outage tests |
@@ -16,56 +16,32 @@ proposed, not an implemented feature or a resume claim.
 
 ## Next milestone: email-based application tracking
 
-The extension-first MVP already captures a role and lets its owner save it to a
-private external tracker. Email ingestion would extend that same tracker with
-confirmation and status-update suggestions. It is not implemented yet.
+### Implemented foundation: selected .eml import
 
-Start with explicit `.eml` selection so users choose which messages to import
-without connecting an entire mailbox. Add forwarding only after defining how
-an inbound destination is bound to a verified WorkWise account and protected
-against unwanted imports. Gmail/Outlook connections are a later, opt-in phase
-with the narrowest supported access, revocable credentials and a disconnect flow.
+The local MVP imports a chosen message, suggests owner-scoped matches to existing
+external records and requires explicit target/status confirmation. Version checks,
+per-owner repeat-upload receipts, atomic review updates and an application-level
+email-date watermark cover retries, concurrent edits and dated-message order.
+Read [email tracking and its limits](email-tracking.md) for the current behavior.
+Raw message files/attachments are not retained; sender and Date are unverified.
 
-### Proposed processing flow
+### Proposed next phases
 
-1. Authenticate the owner and validate bounded message size/type. Parse message
-   text without executing HTML, opening attachments or fetching remote links.
-   An email's content or apparent sender alone does not authorize a status change.
-2. Record a per-owner import receipt and content fingerprint so repeated messages
-   and retries do not create duplicate effects. Preserve extraction provenance
-   without putting message bodies or credentials in logs.
-3. Extract a suggested company, role, application reference, date and status.
-   Prefer a known application reference or established thread mapping. Use role
-   and company as supporting evidence; company alone must never merge applications.
-   Provider-specific parsing can come first; an LLM is optional, not required.
-4. Put uncertain or conflicting matches into a review queue. For the first version,
-   preview every proposed create/update and require user confirmation. Retain the
-   original source and received/event timestamps in a private event history;
-   delayed messages must not roll back a newer confirmed state.
-5. Apply an accepted suggestion, its receipt and history atomically, with the
-   existing ownership and version checks. Reprocessing after a crash must not
-   apply the same accepted suggestion twice. External records stay separate from
-   public jobs/companies and WorkWise's internal hiring applications.
-6. Offer follow-up reminders and editable drafts based on the user's chosen date.
-   Do not infer phone calls or send messages automatically.
+1. Add a user-chosen follow-up date, reminders and editable drafts. Sending any
+   message remains a separate, explicit user action.
+2. Add forwarding only after defining a verified account-bound destination,
+   abuse handling, size/rate limits and a way to disable the route.
+3. Add Gmail/Outlook connections as opt-in integrations with narrow supported
+   scopes, revocable server-side credentials and a disconnect flow.
+4. Define provider cursors, replay/duplicate handling and reconciliation after
+   outages. Test same-company/different-role messages, delayed deliveries and
+   manual edits; do not silently accept a parsed status.
+5. Define deletion/retention for any additional raw imports or credentials.
+   Mailbox access must remain optional for browser capture and manual tracking.
 
-Define deletion and retention for raw imports, extracted metadata and history.
-Keep any future mailbox credentials server-side and encrypted at rest; disconnect
-must stop imports and revoke/delete stored credentials. Mailbox connection is not
-a prerequisite for using the browser extension or manual tracker.
-
-### Acceptance evidence
-
-- Reimporting a message, retrying after a crash and receiving duplicate deliveries
-  produce one accepted effect for that owner.
-- Two roles at the same company, forwarded messages with missing identifiers and
-  ambiguous updates remain separate or require review.
-- Delayed/reordered messages and concurrent manual edits preserve the latest
-  confirmed state; version conflicts require a fresh review.
-- Another account cannot read imported messages, suggestions, history or tracker
-  records. Deletion, retention and a future mailbox disconnect are demonstrated.
-- A fictional confirmation and later interview email can be imported, reviewed
-  and linked to one existing browser-captured application, with visible provenance.
+Acceptance evidence must include unauthorized-account denial, repeat/out-of-order
+imports, revoked connections, recovery after interrupted ingestion and explicit
+review of uncertain matches. These phases are not implemented yet.
 
 ## Search: a separate measured experiment
 

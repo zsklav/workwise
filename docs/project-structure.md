@@ -15,6 +15,7 @@ Run the commands below from the repository root with the virtual environment act
 | 3. Browser workflow | [Web bootstrap](../web/src/main.tsx) → [App](../web/src/App.tsx) → [API client](../web/src/api.ts) → [job screens](../web/src/Jobs.tsx) and [dashboards](../web/src/Dashboards.tsx) | Navigation, forms, refresh/retry behavior and the server's authority. |
 | 4. External capture | [Popup](../extension/popup.js) → [background worker](../extension/background.js) → [extractor](../extension/capture.js) / [content observer](../extension/content.js) → [external routes](../workwise/api/routes/external.py) → [tracker UI](../web/src/ExternalTracker.tsx) | Metadata capture, confirmation correlation, reviewed Save and private storage. |
 | 5. Delayed notifications | [Job/application routes](../workwise/api/routes/applications.py) → [event contracts](../workwise/messaging/events.py) → [publisher](../workwise/messaging/publisher.py) → [worker](../workwise/messaging/worker.py) → [inbox storage](../workwise/notifications/store.py) | Atomic outbox writes, publish/ACK boundaries and deduplicated effects. |
+| 5a. Email review | [Review UI](../web/src/EmailImports.tsx) → [import routes](../workwise/api/routes/email_imports.py) → [parser](../workwise/email_tracking/parsing.py) and [matching](../workwise/email_tracking/matching.py) → [receipt model](../workwise/db/models.py) | Pending imports, owner-scoped matching, explicit confirmation and versioned atomic updates. |
 | 6. Verify the behavior | [Backend fixtures](../tests/conftest.py), [concurrency tests](../tests/api/test_concurrency.py), [external tests](../tests/api/test_external.py), [extension tests](../web/src/extension.test.js) and [CI](../.github/workflows/ci.yml) | Test isolation, privacy, retries, failures and verification limits. |
 
 For a concept-first explanation before reading implementation details, use the
@@ -33,11 +34,12 @@ For a concept-first explanation before reading implementation details, use the
 | `workwise/api/idempotency.py` | Actor/operation/key reservation and original response replay in the business transaction. |
 | `workwise/api/dependencies.py` | Shared request-scoped database session dependency. |
 | `workwise/api/concurrency.py` | Revision validation and atomic ORM conflict translation. |
-| `workwise/api/schemas.py` | Shared public request/response models; the external tracker keeps its small schemas in `routes/external.py`. |
+| `workwise/api/schemas.py` | Shared public request/response models; external/email routes keep their feature-specific schemas locally. |
 | `workwise/core/` | Settings, repository paths, authentication helpers, logs/metrics and tracing. |
 | `workwise/core/auth_sessions.py`, `auth_limits.py` | Refresh rotation/account revocation and PostgreSQL-backed authentication limits. |
 | `workwise/db/` | Jobs database engine/session setup and ORM models. |
 | `workwise/messaging/` | Event contracts, broker operations, outbox publisher, consumer, heartbeat and replay. |
+| `workwise/email_tracking/` | Bounded selected-email parsing and explainable candidate matching; no mailbox connection or email sending. |
 | `workwise/notifications/` | Independent inbox API, service-token contracts, notification storage and schema upgrade. |
 | `workwise/cli/` | Local admin creation, read-only database check and historical baseline helper. |
 | `workwise/operations/` | Service scrape authentication/aggregates and bounded retention CLI. |

@@ -3,10 +3,9 @@ from datetime import date, datetime, timezone
 import hashlib
 import json
 from typing import Annotated, Literal
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import APIRouter, HTTPException, Query, Response
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from psycopg.errors import UniqueViolation
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -15,39 +14,11 @@ from workwise.api.concurrency import commit_versioned, require_version
 from workwise.api.dependencies import DbSession
 from workwise.api.idempotency import IdempotencyKey, reserve, response as keyed_response
 from workwise.core.security import CurrentUser
+from workwise.core.job_urls import canonical_url
 from workwise.db.models import ExternalApplication
 
 router = APIRouter(prefix="/external-applications", tags=["external applications"])
 ExternalStatus = Literal["saved", "applied", "assessment", "interview", "offer", "rejected", "withdrawn"]
-HTTP_URL = TypeAdapter(HttpUrl)
-
-
-def canonical_url(value: str) -> str:
-    """Keep role identifiers, drop tracking/auth query data; never fetch a supplied URL."""
-    try:
-        if "\\" in value:
-            raise ValueError
-        value = str(HTTP_URL.validate_python(value))
-        url = urlsplit(value.strip())
-        if url.scheme not in {"http", "https"} or not url.hostname or url.username or url.password or "\\" in value:
-            raise ValueError
-        port = url.port
-        host = url.hostname.lower()
-        netloc = f"[{host}]" if ":" in host else host
-        if port and (url.scheme, port) not in {("http", 80), ("https", 443)}:
-            netloc += f":{port}"
-        path = url.path.rstrip("/") or "/"
-        if host in {"jobs.lever.co", "jobs.eu.lever.co"} and path.endswith("/apply"):
-            path = path[:-6]
-        pairs = [(k, v) for k, v in parse_qsl(url.query) if k.lower() in {"gh_jid", "jobid", "job_id", "id"}]
-        if host == "greenhouse.io" or host.endswith(".greenhouse.io"):
-            pairs.extend((k, v) for k, v in parse_qsl(url.query) if k in {"for", "token"})
-        result = urlunsplit((url.scheme.lower(), netloc, path, urlencode(sorted(pairs)), ""))
-        if len(result) > 2048:
-            raise ValueError
-        return result
-    except (ValueError, TypeError):
-        raise ValueError("Use a valid http(s) job URL without embedded credentials") from None
 
 
 class ExternalCreate(BaseModel):
@@ -83,6 +54,7 @@ class ExternalRead(ExternalCreate):
     version: int
     created_at: datetime
     updated_at: datetime
+    last_email_at: datetime | None
 
 
 def identity(payload):
